@@ -2,6 +2,10 @@ package com.mothman;
 
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -51,5 +55,44 @@ public class SmokeTest {
             i++;
         }
         h.runAfterDelay(400, h::succeed);
+    }
+
+    /** Домик 7x7 с дверью и окном в северной стене. */
+    private static void house(GameTestHelper h) {
+        for (int x = 8; x <= 14; x++)
+            for (int z = 8; z <= 14; z++) {
+                boolean wall = x == 8 || x == 14 || z == 8 || z == 14;
+                for (int y = 1; y <= 3; y++) if (wall) h.setBlock(new BlockPos(x, y, z), Blocks.OAK_PLANKS);
+                h.setBlock(new BlockPos(x, 4, z), Blocks.OAK_PLANKS);
+            }
+        h.setBlock(new BlockPos(10, 2, 8), Blocks.GLASS_PANE);
+        h.setBlock(new BlockPos(12, 1, 8), Blocks.OAK_DOOR.defaultBlockState());
+        h.setBlock(new BlockPos(12, 2, 8), Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+    }
+
+    @GameTest(template = "empty_test", timeoutTicks = 100, batch = "house")
+    public static void breaksIn(GameTestHelper h) {
+        house(h);
+        var level = h.getLevel();
+        h.assertTrue(Home.looksLikeHouse(level, h.absolutePos(new BlockPos(11, 1, 11))), "house not recognised");
+        h.assertTrue(!Home.looksLikeHouse(level, h.absolutePos(new BlockPos(2, 6, 22))), "open field is a house");
+        Player player = new Player(level, BlockPos.ZERO, 0F, new GameProfile(UUID.randomUUID(), "owner")) {
+            @Override
+            public boolean isSpectator() { return false; }
+            @Override
+            public boolean isCreative() { return false; }
+        };
+        Vec3 p = h.absoluteVec(new Vec3(11.5, 1, 12.5));
+        player.setPos(p.x, p.y, p.z);
+        Home.remember(player, h.absolutePos(new BlockPos(11, 1, 11)));
+        Direction north = h.getTestRotation().rotate(Direction.NORTH);
+        KnockerMothman knocker = h.spawn(MothmanMod.KNOCKER.get(), new BlockPos(12, 1, 6));
+        knocker.anchor(h.absolutePos(new BlockPos(12, 1, 8)), north);
+        h.assertTrue(knocker.enter(player), "did not enter by the door");
+        ScratcherMothman scratcher = h.spawn(MothmanMod.SCRATCHER.get(), new BlockPos(10, 1, 6));
+        scratcher.anchor(h.absolutePos(new BlockPos(10, 2, 8)), north);
+        level.destroyBlock(h.absolutePos(new BlockPos(10, 2, 8)), false);
+        h.assertTrue(scratcher.enter(player), "did not enter by the window");
+        h.runAfterDelay(40, h::succeed);
     }
 }
