@@ -1,0 +1,92 @@
+name: Build Mothman (Forge + Fabric)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "multiloader/mothman-v3-source.tar.xz"
+      - ".github/workflows/build-multiloader.yml"
+      - "src/main/resources/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.loader }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        loader: [forge, fabric]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java toolchains
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.12.1
+
+      - name: Assemble multiloader source and preserve game assets
+        shell: bash
+        run: |
+          mkdir -p multiloader-build/common/src/main/resources
+          cp -a src/main/resources/. multiloader-build/common/src/main/resources/
+          tar -xJf multiloader/mothman-v3-source.tar.xz -C multiloader-build
+          test -f "multiloader-build/${{ matrix.loader }}/build.gradle"
+
+      - name: Build ${{ matrix.loader }} mod
+        working-directory: multiloader-build/${{ matrix.loader }}
+        run: gradle --no-daemon build
+
+      - name: Upload ${{ matrix.loader }} JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: mothman-${{ matrix.loader }}-1.20.1-3.0.0
+          path: multiloader-build/${{ matrix.loader }}/build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Publish both mod JARs
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: mothman-*
+          path: dist
+          merge-multiple: true
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v3.0.0
+          target_commitish: ${{ github.sha }}
+          name: Mothman Mod 3.0.0 (Minecraft 1.20.1)
+          body: |
+            Mothman Mod 3.0.0 for Minecraft 1.20.1.
+
+            - Forge 47.3.0
+            - Fabric Loader 0.15.11 (Fabric API required)
+
+            GeckoLib is bundled. Simple Voice Chat is optional.
+          files: dist/*.jar
+          fail_on_unmatched_files: true
+          overwrite_files: true
+          make_latest: true
