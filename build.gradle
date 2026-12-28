@@ -20,6 +20,7 @@ minecraft {
             mods { mothman { source sourceSets.main } }
         }
         client {}
+        gameTestServer { property 'forge.enabledGameTestNamespaces', 'mothman' }
         server { args '--nogui' }
     }
 }

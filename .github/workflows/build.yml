@@ -13,6 +13,12 @@ jobs:
         with:
           gradle-version: '8.8'
       - run: gradle build
+      - run: unzip -l build/libs/mothman-1.20.1-2.0.0.jar
+      - run: gradle runGameTestServer 2>&1 | tee test.log
+        shell: bash
+        timeout-minutes: 15
+      - if: always()
+        run: grep -nE "mothman|GameTest|ERROR|Exception|tests? (passed|failed)" test.log | head -150 || true
       - uses: actions/upload-artifact@v4
         with:
           name: mothman-jar
