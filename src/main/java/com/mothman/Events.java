@@ -51,6 +51,12 @@ public class Events {
             int day = Director.day(level);
             ctx.getSource().sendSuccess(() -> Component.literal("Mothman: день " + day
                     + (Director.mayHunt(level) ? ", охотится" : ", пока не нападает сам")), false);
+            var player = ctx.getSource().getPlayer();
+            if (player != null) {
+                var homes = Home.known(player);
+                ctx.getSource().sendSuccess(() -> Component.literal(homes.isEmpty() ? "Дом пока не найден"
+                        : "Знает твой дом: " + homes.stream().map(h -> h.toShortString()).toList()), false);
+            }
             return day;
         }));
         e.getDispatcher().register(root);

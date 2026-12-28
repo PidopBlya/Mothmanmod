@@ -139,9 +139,98 @@ def jumpscare():
     return np.tanh(x * 1.8)
 
 
+def put(x, k, part, a=1.0):
+    x[k:k + len(part)] += part[:max(0, len(x) - k)] * a
+
+
+def steps(count, gap, wood):
+    x = np.zeros(int((count * gap + .5) * SR))
+    for i in range(count):
+        s = t(.3); k = int((i * gap + rng.uniform(0, .04)) * SR)
+        hit = np.sin(osc(70 - 90 * s)) * np.exp(-s * 18) + band(noise(len(s)), 200, 2200 if wood else 900) * np.exp(-s * 30) * .6
+        put(x, k, hit, 1.0 if i % 2 == 0 else .75)
+    return reverb(x, .9, .3)
+
+
+def roof():
+    x = np.zeros(int(3.6 * SR))
+    for at in (0, .55, .9, 1.7):
+        put(x, int(at * SR), knock(3.0), rng.uniform(.6, 1))
+    put(x, int(2.2 * SR), scratch(.9), .5)
+    return band(x, 50, 2200)
+
+
+def creak(d):
+    n = len(t(d)); f = rng.uniform(180, 320) * (1 + wander(n, 5, .35))
+    x = np.tanh(5 * np.sin(osc(f)) * np.clip(np.sin(osc(28 + wander(n, 6, 18))), 0, 1))
+    return reverb(band(x, 250, 3500) * env(n, .2, .3), 1.0, .3)
+
+
+def moan(d, f0):
+    n = len(t(d)); f = np.interp(np.linspace(0, 1, n), [0, .4, 1], [f0, f0 * 1.45, f0 * .7]) * (1 + wander(n, 9, .03))
+    x = np.sin(osc(f)) + .5 * np.sin(osc(f * 2.02)) + .25 * np.sin(osc(f * 3.03))
+    return reverb(band(x + noise(n) * .15, 120, 1600) * env(n, d * .3, d * .4), 2.6, .65)
+
+
+def far_scream(f):
+    return reverb(band(screech(1.8, f * .7, f * 1.6), 250, 1700), 3.2, .7)
+
+
+def rustle(d):
+    n = len(t(d))
+    return band(noise(n), 1200, 7000) * np.clip(wander(n, 11, 1.4), 0, 1) ** 2 * env(n, .1, .4)
+
+
+def tap():
+    x = np.zeros(int(1.6 * SR))
+    for at in (0, .42, .63):
+        s = t(.25)
+        put(x, int(at * SR), np.sin(2 * np.pi * rng.uniform(2300, 2900) * s) * np.exp(-s * 38) + band(noise(len(s)), 3000, 9000) * np.exp(-s * 160))
+    return reverb(x, .8, .35)
+
+
+def hiss(d):
+    n = len(t(d))
+    return band(noise(n), 2500, 9000) * env(n, d * .5, d * .2) + growl(d, 80) * env(n, d * .6, .1) * .5
+
+
+def glass_break():
+    x = np.zeros(int(1.2 * SR))
+    for _ in range(45):
+        s = t(rng.uniform(.03, .18)); k = int(rng.exponential(.12) * SR)
+        if k < len(x):
+            put(x, k, np.sin(2 * np.pi * rng.uniform(2500, 8000) * s) * np.exp(-s * 30), rng.uniform(.2, 1))
+    put(x, 0, band(noise(int(.3 * SR)), 1500, 9000) * np.exp(-t(.3) * 14), 2)
+    return x
+
+
+def join(*parts):
+    return np.concatenate(parts)
+
+
+def mix(*parts):
+    x = np.zeros(max(map(len, parts)))
+    for part in parts:
+        x[:len(part)] += part / (np.max(np.abs(part)) + 1e-9)
+    return np.tanh(x * 1.6)
+
+
+def silence(d):
+    return np.zeros(int(d * SR))
+
+
+# пять скримеров: у каждого своя анимация и свой звук
+SCARES = [
+    lambda: mix(jumpscare(), heartbeat()),                                        # рывок
+    lambda: join(creak(.5), mix(screech(1.2, 900, 2600), hiss(1.2), crunch())),    # сверху вниз головой
+    lambda: mix(screech(1.5, 300, 900), scratch(1.3), growl(1.5, 60)),             # когти
+    lambda: join(whisper(.7) * .5, mix(jumpscare(), glass_break())),               # выглядывает сбоку
+    lambda: mix(screech(1.6, 800, 2900), screech(1.6, 610, 2200), clicks(1.6, 40, 1500)),  # визг
+]
+
 S = {
-    "ambient": [reverb(clicks(2.2, 14, 900) + growl(2.2, 55) * .35, 1.4, .35) for _ in range(3)],
-    "whisper": [whisper(d) for d in (2.0, 2.6, 1.6)],
+    "ambient": [reverb(clicks(2.2, 14, 900) + growl(2.2, 55) * .35, 1.4, .35) for _ in range(5)],
+    "whisper": [whisper(d) for d in (2.0, 2.6, 1.6, 3.2, 1.2)],
     "screech": [screech(1.8, 500, 1500), screech(2.4, 380, 1150), screech(1.4, 700, 2100)],
     "chase": [growl(1.1, f) * env(len(t(1.1)), .1, .3) + clicks(1.1, 22, 1300) * .4 for f in (70, 95)],
     "flap": [flap() for _ in range(3)],
@@ -149,7 +238,18 @@ S = {
     "death": [screech(3.2, 250, 1300)],
     "grab": [np.concatenate([flap(), screech(.9, 600, 1800)])],
     "kill": [crunch() for _ in range(3)],
-    "jumpscare": [jumpscare()],
+    **{f"scare{i}": [make()] for i, make in enumerate(SCARES)},
+    "steps": [steps(4, .55, False), steps(3, .7, False), steps(6, .28, False)],
+    "steps_wood": [steps(4, .6, True), steps(3, .8, True), steps(7, .25, True)],
+    "roof": [roof() for _ in range(3)],
+    "creak": [creak(d) for d in (1.2, 1.8, .8, 2.2)],
+    "moan": [moan(3.0, 180), moan(4.0, 130), moan(2.5, 260)],
+    "far_scream": [far_scream(f) for f in (600, 850, 450)],
+    "chitter": [reverb(clicks(d, r, p), 1.8, .5) for d, r, p in ((1.2, 25, 1800), (2.0, 12, 1100), (.8, 38, 2400))],
+    "rustle": [rustle(d) for d in (1.2, 2.0, .8)],
+    "tap": [tap() for _ in range(3)],
+    "hiss": [reverb(hiss(d), 1.2, .3) for d in (1.4, 2.0)],
+    "hum": [mix(moan(5.0, 82), drone(5.0)) * .8 for _ in range(2)],
     "knock": [knock(1.6) for _ in range(3)],
     "knock_hard": [knock(5.0) for _ in range(3)],
     "scratch": [scratch(d) for d in (.9, 1.3, .7)],
@@ -163,7 +263,7 @@ index = {}
 for name, variants in S.items():
     names = []
     for i, x in enumerate(variants):
-        save(f"{name}{i}", x, .7 if name in ("drone", "whisper", "breath", "ambient") else .92)
+        save(f"{name}{i}", x, .7 if name in ("drone", "whisper", "breath", "ambient", "rustle", "hum", "moan") else .92)
         names.append({"name": f"mothman:{name}{i}", "stream": name == "drone"})
     index[name] = {"subtitle": f"subtitles.mothman.{name}", "sounds": names}
 with open("src/main/resources/assets/mothman/sounds.json", "w") as f:

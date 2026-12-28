@@ -22,4 +22,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: mothman-jar
-          path: build/libs/mothman-1.20.1-2.0.0.jar
+          path: build/libs/mothman-1.20.1-2.1.0.jar

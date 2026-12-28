@@ -75,6 +75,7 @@ public class Director {
         } else if (appear(p)) {
             BaseMothman.whisperTo(p, "drone", 1F);
             s.wait = delay(level, p.getRandom());
+            if (level.isNight() && Home.near(p, 32)) s.wait = s.wait * 3 / 4;   // ночью у дома чаще
         } else s.wait = 100;
     }
 
@@ -127,6 +128,11 @@ public class Director {
                 options.add(new Option(MothmanMod.HUNTER.get(), rage));
                 options.add(new Option(MothmanMod.SKY_HUNTER.get(), rage));
             }
+        }
+        if (!under && stage >= 2 && Home.near(p, 32)) {          // он знает, где ты живёшь
+            options.add(new Option(MothmanMod.WINDOW.get(), 5));
+            options.add(new Option(MothmanMod.KNOCKER.get(), 5));
+            if (stage >= 3) options.add(new Option(MothmanMod.SCRATCHER.get(), 4));
         }
         while (!options.isEmpty()) {
             int roll = p.getRandom().nextInt(options.stream().mapToInt(Option::weight).sum());

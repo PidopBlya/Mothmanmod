@@ -34,7 +34,8 @@ public class MothmanMod {
 
     static final Map<String, RegistryObject<SoundEvent>> SOUND = new HashMap<>();
     static {
-        for (String n : new String[]{"ambient", "whisper", "screech", "chase", "flap", "hurt", "death", "grab", "kill", "jumpscare",
+        for (String n : new String[]{"ambient", "whisper", "screech", "chase", "flap", "hurt", "death", "grab", "kill", "scare0", "scare1", "scare2", "scare3", "scare4",
+                "steps", "steps_wood", "roof", "creak", "moan", "far_scream", "chitter", "rustle", "tap", "hiss", "hum",
                 "knock", "knock_hard", "scratch", "heartbeat", "breath", "drone", "crawl", "swim"})
             SOUND.put(n, SOUNDS.register(n, () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(ID, n))));
     }

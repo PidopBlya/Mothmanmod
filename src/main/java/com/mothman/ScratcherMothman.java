@@ -50,10 +50,10 @@ public class ScratcherMothman extends WallMothman {
             scare(p);
             vanish();
         } else if (time > 200) {
-            if (mortal(p) && random.nextInt(3) == 0 && level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+            if (wantsIn() && level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
                 level().destroyBlock(spot, false);
+                if (enter(p)) return;
                 scream(p);
-                scare(p);
             } else whisperTo(p, "whisper", 1F);
             vanish();
         }

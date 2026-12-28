@@ -61,6 +61,10 @@ public class KnockerMothman extends WallMothman {
             if (beat == 5 || beat == 10 || beat == 15) play(hard ? "knock_hard" : "knock", hard ? 3F : 1.6F);
         }
         if (time == 110 || time == 260) play("breath", 1.5F);
+        if (time == 285 && wantsIn()) {                             // затихло... и дверь открывается
+            ((DoorBlock) state.getBlock()).setOpen(this, level(), state, spot, true);
+            if (enter(p)) return;
+        }
         if (time > 320) {
             whisperTo(p, "whisper", 1F);
             vanish();

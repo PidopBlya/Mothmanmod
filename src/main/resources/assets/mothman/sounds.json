@@ -13,6 +13,14 @@
    {
     "name": "mothman:ambient2",
     "stream": false
+   },
+   {
+    "name": "mothman:ambient3",
+    "stream": false
+   },
+   {
+    "name": "mothman:ambient4",
+    "stream": false
    }
   ]
  },
@@ -29,6 +37,14 @@
    },
    {
     "name": "mothman:whisper2",
+    "stream": false
+   },
+   {
+    "name": "mothman:whisper3",
+    "stream": false
+   },
+   {
+    "name": "mothman:whisper4",
     "stream": false
    }
   ]
@@ -128,11 +144,230 @@
    }
   ]
  },
- "jumpscare": {
-  "subtitle": "subtitles.mothman.jumpscare",
+ "scare0": {
+  "subtitle": "subtitles.mothman.scare0",
   "sounds": [
    {
-    "name": "mothman:jumpscare0",
+    "name": "mothman:scare00",
+    "stream": false
+   }
+  ]
+ },
+ "scare1": {
+  "subtitle": "subtitles.mothman.scare1",
+  "sounds": [
+   {
+    "name": "mothman:scare10",
+    "stream": false
+   }
+  ]
+ },
+ "scare2": {
+  "subtitle": "subtitles.mothman.scare2",
+  "sounds": [
+   {
+    "name": "mothman:scare20",
+    "stream": false
+   }
+  ]
+ },
+ "scare3": {
+  "subtitle": "subtitles.mothman.scare3",
+  "sounds": [
+   {
+    "name": "mothman:scare30",
+    "stream": false
+   }
+  ]
+ },
+ "scare4": {
+  "subtitle": "subtitles.mothman.scare4",
+  "sounds": [
+   {
+    "name": "mothman:scare40",
+    "stream": false
+   }
+  ]
+ },
+ "steps": {
+  "subtitle": "subtitles.mothman.steps",
+  "sounds": [
+   {
+    "name": "mothman:steps0",
+    "stream": false
+   },
+   {
+    "name": "mothman:steps1",
+    "stream": false
+   },
+   {
+    "name": "mothman:steps2",
+    "stream": false
+   }
+  ]
+ },
+ "steps_wood": {
+  "subtitle": "subtitles.mothman.steps_wood",
+  "sounds": [
+   {
+    "name": "mothman:steps_wood0",
+    "stream": false
+   },
+   {
+    "name": "mothman:steps_wood1",
+    "stream": false
+   },
+   {
+    "name": "mothman:steps_wood2",
+    "stream": false
+   }
+  ]
+ },
+ "roof": {
+  "subtitle": "subtitles.mothman.roof",
+  "sounds": [
+   {
+    "name": "mothman:roof0",
+    "stream": false
+   },
+   {
+    "name": "mothman:roof1",
+    "stream": false
+   },
+   {
+    "name": "mothman:roof2",
+    "stream": false
+   }
+  ]
+ },
+ "creak": {
+  "subtitle": "subtitles.mothman.creak",
+  "sounds": [
+   {
+    "name": "mothman:creak0",
+    "stream": false
+   },
+   {
+    "name": "mothman:creak1",
+    "stream": false
+   },
+   {
+    "name": "mothman:creak2",
+    "stream": false
+   },
+   {
+    "name": "mothman:creak3",
+    "stream": false
+   }
+  ]
+ },
+ "moan": {
+  "subtitle": "subtitles.mothman.moan",
+  "sounds": [
+   {
+    "name": "mothman:moan0",
+    "stream": false
+   },
+   {
+    "name": "mothman:moan1",
+    "stream": false
+   },
+   {
+    "name": "mothman:moan2",
+    "stream": false
+   }
+  ]
+ },
+ "far_scream": {
+  "subtitle": "subtitles.mothman.far_scream",
+  "sounds": [
+   {
+    "name": "mothman:far_scream0",
+    "stream": false
+   },
+   {
+    "name": "mothman:far_scream1",
+    "stream": false
+   },
+   {
+    "name": "mothman:far_scream2",
+    "stream": false
+   }
+  ]
+ },
+ "chitter": {
+  "subtitle": "subtitles.mothman.chitter",
+  "sounds": [
+   {
+    "name": "mothman:chitter0",
+    "stream": false
+   },
+   {
+    "name": "mothman:chitter1",
+    "stream": false
+   },
+   {
+    "name": "mothman:chitter2",
+    "stream": false
+   }
+  ]
+ },
+ "rustle": {
+  "subtitle": "subtitles.mothman.rustle",
+  "sounds": [
+   {
+    "name": "mothman:rustle0",
+    "stream": false
+   },
+   {
+    "name": "mothman:rustle1",
+    "stream": false
+   },
+   {
+    "name": "mothman:rustle2",
+    "stream": false
+   }
+  ]
+ },
+ "tap": {
+  "subtitle": "subtitles.mothman.tap",
+  "sounds": [
+   {
+    "name": "mothman:tap0",
+    "stream": false
+   },
+   {
+    "name": "mothman:tap1",
+    "stream": false
+   },
+   {
+    "name": "mothman:tap2",
+    "stream": false
+   }
+  ]
+ },
+ "hiss": {
+  "subtitle": "subtitles.mothman.hiss",
+  "sounds": [
+   {
+    "name": "mothman:hiss0",
+    "stream": false
+   },
+   {
+    "name": "mothman:hiss1",
+    "stream": false
+   }
+  ]
+ },
+ "hum": {
+  "subtitle": "subtitles.mothman.hum",
+  "sounds": [
+   {
+    "name": "mothman:hum0",
+    "stream": false
+   },
+   {
+    "name": "mothman:hum1",
     "stream": false
    }
   ]

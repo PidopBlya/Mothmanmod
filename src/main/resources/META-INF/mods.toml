@@ -3,8 +3,10 @@ loaderVersion="[47,)"
 license="All Rights Reserved"
 [[mods]]
 modId="mothman"
-version="2.0.0"
+version="2.1.0"
 displayName="Mothman Horror"
+logoFile="logo.png"
+logoBlur=false
 description="Mothman horror mod"
 [[dependencies.mothman]]
 modId="forge"
