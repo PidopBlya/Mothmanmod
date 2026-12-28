@@ -1,0 +1,7 @@
+build/
+run/
+.gradle/
+jdk17/
+gradle-8.8/
+*.jar
+build_log.txt

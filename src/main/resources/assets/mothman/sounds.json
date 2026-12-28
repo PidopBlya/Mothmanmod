@@ -1,0 +1,252 @@
+{
+ "ambient": {
+  "subtitle": "subtitles.mothman.ambient",
+  "sounds": [
+   {
+    "name": "mothman:ambient0",
+    "stream": false
+   },
+   {
+    "name": "mothman:ambient1",
+    "stream": false
+   },
+   {
+    "name": "mothman:ambient2",
+    "stream": false
+   }
+  ]
+ },
+ "whisper": {
+  "subtitle": "subtitles.mothman.whisper",
+  "sounds": [
+   {
+    "name": "mothman:whisper0",
+    "stream": false
+   },
+   {
+    "name": "mothman:whisper1",
+    "stream": false
+   },
+   {
+    "name": "mothman:whisper2",
+    "stream": false
+   }
+  ]
+ },
+ "screech": {
+  "subtitle": "subtitles.mothman.screech",
+  "sounds": [
+   {
+    "name": "mothman:screech0",
+    "stream": false
+   },
+   {
+    "name": "mothman:screech1",
+    "stream": false
+   },
+   {
+    "name": "mothman:screech2",
+    "stream": false
+   }
+  ]
+ },
+ "chase": {
+  "subtitle": "subtitles.mothman.chase",
+  "sounds": [
+   {
+    "name": "mothman:chase0",
+    "stream": false
+   },
+   {
+    "name": "mothman:chase1",
+    "stream": false
+   }
+  ]
+ },
+ "flap": {
+  "subtitle": "subtitles.mothman.flap",
+  "sounds": [
+   {
+    "name": "mothman:flap0",
+    "stream": false
+   },
+   {
+    "name": "mothman:flap1",
+    "stream": false
+   },
+   {
+    "name": "mothman:flap2",
+    "stream": false
+   }
+  ]
+ },
+ "hurt": {
+  "subtitle": "subtitles.mothman.hurt",
+  "sounds": [
+   {
+    "name": "mothman:hurt0",
+    "stream": false
+   },
+   {
+    "name": "mothman:hurt1",
+    "stream": false
+   }
+  ]
+ },
+ "death": {
+  "subtitle": "subtitles.mothman.death",
+  "sounds": [
+   {
+    "name": "mothman:death0",
+    "stream": false
+   }
+  ]
+ },
+ "grab": {
+  "subtitle": "subtitles.mothman.grab",
+  "sounds": [
+   {
+    "name": "mothman:grab0",
+    "stream": false
+   }
+  ]
+ },
+ "kill": {
+  "subtitle": "subtitles.mothman.kill",
+  "sounds": [
+   {
+    "name": "mothman:kill0",
+    "stream": false
+   },
+   {
+    "name": "mothman:kill1",
+    "stream": false
+   },
+   {
+    "name": "mothman:kill2",
+    "stream": false
+   }
+  ]
+ },
+ "jumpscare": {
+  "subtitle": "subtitles.mothman.jumpscare",
+  "sounds": [
+   {
+    "name": "mothman:jumpscare0",
+    "stream": false
+   }
+  ]
+ },
+ "knock": {
+  "subtitle": "subtitles.mothman.knock",
+  "sounds": [
+   {
+    "name": "mothman:knock0",
+    "stream": false
+   },
+   {
+    "name": "mothman:knock1",
+    "stream": false
+   },
+   {
+    "name": "mothman:knock2",
+    "stream": false
+   }
+  ]
+ },
+ "knock_hard": {
+  "subtitle": "subtitles.mothman.knock_hard",
+  "sounds": [
+   {
+    "name": "mothman:knock_hard0",
+    "stream": false
+   },
+   {
+    "name": "mothman:knock_hard1",
+    "stream": false
+   },
+   {
+    "name": "mothman:knock_hard2",
+    "stream": false
+   }
+  ]
+ },
+ "scratch": {
+  "subtitle": "subtitles.mothman.scratch",
+  "sounds": [
+   {
+    "name": "mothman:scratch0",
+    "stream": false
+   },
+   {
+    "name": "mothman:scratch1",
+    "stream": false
+   },
+   {
+    "name": "mothman:scratch2",
+    "stream": false
+   }
+  ]
+ },
+ "heartbeat": {
+  "subtitle": "subtitles.mothman.heartbeat",
+  "sounds": [
+   {
+    "name": "mothman:heartbeat0",
+    "stream": false
+   }
+  ]
+ },
+ "breath": {
+  "subtitle": "subtitles.mothman.breath",
+  "sounds": [
+   {
+    "name": "mothman:breath0",
+    "stream": false
+   },
+   {
+    "name": "mothman:breath1",
+    "stream": false
+   }
+  ]
+ },
+ "drone": {
+  "subtitle": "subtitles.mothman.drone",
+  "sounds": [
+   {
+    "name": "mothman:drone0",
+    "stream": true
+   }
+  ]
+ },
+ "crawl": {
+  "subtitle": "subtitles.mothman.crawl",
+  "sounds": [
+   {
+    "name": "mothman:crawl0",
+    "stream": false
+   },
+   {
+    "name": "mothman:crawl1",
+    "stream": false
+   },
+   {
+    "name": "mothman:crawl2",
+    "stream": false
+   }
+  ]
+ },
+ "swim": {
+  "subtitle": "subtitles.mothman.swim",
+  "sounds": [
+   {
+    "name": "mothman:swim0",
+    "stream": false
+   },
+   {
+    "name": "mothman:swim1",
+    "stream": false
+   }
+  ]
+ }
+}

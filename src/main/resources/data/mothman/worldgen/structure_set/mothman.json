@@ -1,0 +1,30 @@
+{
+ "structures": [
+  {
+   "structure": "mothman:house",
+   "weight": 3
+  },
+  {
+   "structure": "mothman:chapel",
+   "weight": 2
+  },
+  {
+   "structure": "mothman:tower",
+   "weight": 2
+  },
+  {
+   "structure": "mothman:nest",
+   "weight": 2
+  },
+  {
+   "structure": "mothman:bunker",
+   "weight": 2
+  }
+ ],
+ "placement": {
+  "type": "minecraft:random_spread",
+  "spacing": 18,
+  "separation": 7,
+  "salt": 19661115
+ }
+}
