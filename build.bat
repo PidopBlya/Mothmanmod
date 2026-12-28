@@ -14,7 +14,7 @@ if not exist gradle-8.8\bin\gradle.bat (
 )
 call gradle-8.8\bin\gradle.bat build > build_log.txt 2>&1
 if errorlevel 1 goto fail
-copy /y build\libs\mothman-1.20.1-2.0.0.jar MOTHMAN.jar
+copy /y build\libs\mothman-1.20.1-2.1.0.jar MOTHMAN.jar
 echo.
 echo DONE: MOTHMAN.jar is next to this file. Put it into the mods folder.
 pause

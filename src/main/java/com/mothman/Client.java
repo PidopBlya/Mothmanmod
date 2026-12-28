@@ -30,8 +30,12 @@ public class Client {
     static float dread;
     private static int heart, drone;
 
-    static void scare() {
-        scare = 26;
+    private static final int SCARE_TICKS = 30;
+    private static int variant;
+
+    static void scare(int which) {
+        scare = SCARE_TICKS;
+        variant = Math.floorMod(which, Net.VARIANTS);
     }
 
     static class Model<T extends BaseMothman> extends DefaultedEntityGeoModel<T> {
@@ -92,12 +96,17 @@ public class Client {
                     g.fillGradient(0, h - h / 3, w, h, 0, edge);
                 }
                 if (scare <= 0) return;
-                int size = (int) (Math.max(w, h) * (0.9 + (26 - scare) * 0.02));
-                int sx = (int) (Math.random() * 20 - 10), sy = (int) (Math.random() * 20 - 10);
-                g.fill(0, 0, w, h, 0xF0000000);
-                g.blit(new ResourceLocation(MothmanMod.ID, "textures/gui/screamer.png"),
-                        (w - size) / 2 + sx, (h - size) / 2 + sy, size, size, 0F, 0F, 256, 256, 256, 256);
-                if (scare % 4 < 2) g.fill(0, 0, w, h, 0x38FF0000);
+                // 16 кадров на листе 4x4, по кадру за тик; в конце дёргается на последних четырёх
+                int age = SCARE_TICKS - scare;
+                int frame = age < 16 ? age : 12 + age % 4;
+                int size = (int) (Math.max(w, h) * (0.95 + age * 0.008));
+                int shake = age > 9 ? 9 : 2;
+                int sx = (int) ((Math.random() - 0.5) * shake * 2), sy = (int) ((Math.random() - 0.5) * shake * 2);
+                g.fill(0, 0, w, h, 0xF4000000);
+                g.blit(new ResourceLocation(MothmanMod.ID, "textures/gui/screamer" + variant + ".png"),
+                        (w - size) / 2 + sx, (h - size) / 2 + sy, size, size,
+                        (frame % 4) * 256F, (frame / 4) * 256F, 256, 256, 1024, 1024);
+                if (age > 9 && scare % 4 < 2) g.fill(0, 0, w, h, 0x30FF0000);
             });
         }
     }
