@@ -85,7 +85,7 @@ public class SmokeTest {
         Vec3 p = h.absoluteVec(new Vec3(11.5, 1, 12.5));
         player.setPos(p.x, p.y, p.z);
         Home.remember(player, h.absolutePos(new BlockPos(11, 1, 11)));
-        Direction north = h.getTestRotation().rotate(Direction.NORTH);
+        Direction north = Direction.NORTH;
         KnockerMothman knocker = h.spawn(MothmanMod.KNOCKER.get(), new BlockPos(12, 1, 6));
         knocker.anchor(h.absolutePos(new BlockPos(12, 1, 8)), north);
         h.assertTrue(knocker.enter(player), "did not enter by the door");
