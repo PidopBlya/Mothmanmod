@@ -1,6 +1,6 @@
 # Mothman Horror Mod
 
-**Release:** 3.0.0  
+**Release:** 1.0.0  
 **Minecraft:** Java Edition 1.20.1  
 **Loaders:** Forge 47.3.0+ and Fabric Loader 0.15.11+
 
@@ -10,8 +10,8 @@ This repository builds two separate mod JARs from one shared codebase.
 
 Get ready-to-install builds from [GitHub Releases](https://github.com/PidopBlya/Mothmanmod/releases):
 
-- **Forge:** `mothman-forge-1.20.1-3.0.0.jar`
-- **Fabric:** `mothman-fabric-1.20.1-3.0.0.jar`
+- **Forge:** `mothman-forge-1.20.1-1.0.0.jar`
+- **Fabric:** `mothman-fabric-1.20.1-1.0.0.jar`
 
 Fabric additionally requires Fabric API `0.92.2+1.20.1`. GeckoLib is bundled. Simple Voice Chat is optional and is only needed for voice-chat integration.
 
