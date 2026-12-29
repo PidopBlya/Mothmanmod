@@ -11,7 +11,6 @@ public class CaveMothman extends HunterMothman {
     private enum Phase { HANG, DROP, HUNT }
     private Phase phase = Phase.HANG;
     private BlockPos ceiling;
-    private int huntStart;
 
     public CaveMothman(EntityType<? extends CaveMothman> type, Level level) {
         super(type, level);
@@ -28,7 +27,7 @@ public class CaveMothman extends HunterMothman {
         return switch (phase) {
             case HANG -> 20 * 300;
             case DROP -> Integer.MAX_VALUE;
-            case HUNT -> huntStart + super.lifetime();
+            case HUNT -> super.lifetime();
         };
     }
 
@@ -63,7 +62,6 @@ public class CaveMothman extends HunterMothman {
 
     private void startHunt() {
         phase = Phase.HUNT;
-        huntStart = lived;
     }
 
     private void release(Player p) {

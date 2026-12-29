@@ -12,6 +12,7 @@ public final class Config {
     public static int radiusMin = 20, radiusMax = 48, quietDays = 1, huntFromDay = 5;
     public static int delayMin = 180, delayMax = 360, rageSeconds = 150, voiceThresholdDb = -22;
     public static int voiceTalkDb = -38, sneakSightRange = 7;
+    public static int huntMinSeconds = 60, huntMaxSeconds = 240;
 
     public static void load(Path dir) {
         Path file = dir.resolve("mothman.properties");
@@ -30,6 +31,8 @@ public final class Config {
             voiceThresholdDb = read(p, "voiceScreamThresholdDb", voiceThresholdDb, -60, 0);
             voiceTalkDb = read(p, "voiceTalkThresholdDb", voiceTalkDb, -60, 0);
             sneakSightRange = read(p, "sneakSightRange", sneakSightRange, 3, 32);
+            huntMinSeconds = read(p, "huntMinSeconds", huntMinSeconds, 20, 1200);
+            huntMaxSeconds = read(p, "huntMaxSeconds", huntMaxSeconds, 20, 1800);
             Files.createDirectories(dir);
             try (Writer out = Files.newBufferedWriter(file)) {
                 p.store(out, "Mothman Horror");

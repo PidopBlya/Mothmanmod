@@ -19,6 +19,11 @@ MOTHMAN: Horror Mod 1.0.0 — Minecraft 1.20.1, Forge и Fabric
   Полная = hunting_raged: открывает деревянные двери, быстрее и бьёт сильнее, приходит сам
   (даже раньше 5-го дня, кроме 1-го). Длится 150 секунд. В спокойствии злость остывает.
 
+ОХОТА
+  Длится тем дольше, чем выше злость: от 1 минуты (спокоен) до 4 минут (ярость).
+  Выпустив из когтей, не уходит, а садится и гонится дальше. Замедленного падения нет.
+  Если долго прятаться молча, может уйти раньше.
+
 СЛУХ И СКРЫТНОСТЬ
   Крадёшься (Shift) дальше 7 блоков и молчишь: он тебя не замечает и ищет там, где заметил раньше.
   Не крадёшься: замечает, как обычно.
@@ -36,7 +41,7 @@ MOTHMAN: Horror Mod 1.0.0 — Minecraft 1.20.1, Forge и Fabric
 
 НАСТРОЙКИ: config/mothman.properties
   huntFromDay, quietDays, delayMinSeconds, delayMaxSeconds, spawnRadiusMin/Max,
-  rageSeconds, sneakSightRange (7),
+  rageSeconds, sneakSightRange (7), huntMinSeconds (60), huntMaxSeconds (240),
   voiceScreamThresholdDb (-22; если крик не замечает, поставь -28), voiceTalkThresholdDb (-38).
 
 КОМАНДЫ (нужны читы)

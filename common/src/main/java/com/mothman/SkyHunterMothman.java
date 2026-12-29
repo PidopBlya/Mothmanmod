@@ -1,7 +1,5 @@
 package com.mothman;
 
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -20,6 +18,11 @@ public class SkyHunterMothman extends BaseMothman {
     public SkyHunterMothman(EntityType<? extends SkyHunterMothman> type, Level level) {
         super(type, level);
         setNoGravity(true);
+    }
+
+    @Override
+    protected int lifetime() {
+        return lived + huntLeft();
     }
 
     private void next(Phase p) {
@@ -109,10 +112,12 @@ public class SkyHunterMothman extends BaseMothman {
             case LEAVE -> {
                 setAnim("fly");
                 steer(position().add(getForward().x * 6, 4, getForward().z * 6), 0.9);
-                if (time > 60) {
-                    HunterMothman ground = raged() ? MothmanMod.HUNTER.create(level()) : null;
-                    if (ground != null) become(ground, p);
-                    else vanish();
+                if (time > 30) {                       // охота не кончена: садится и гонится дальше
+                    HunterMothman ground = huntLeft() > 0 ? MothmanMod.HUNTER.create(level()) : null;
+                    if (ground != null) {
+                        ground.rest();
+                        become(ground, p);
+                    } else vanish();
                 }
             }
         }
@@ -121,7 +126,6 @@ public class SkyHunterMothman extends BaseMothman {
     private void drop(Player p) {
         next(Phase.LEAVE);
         ejectPassengers();
-        p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 100));
     }
 
     @Override

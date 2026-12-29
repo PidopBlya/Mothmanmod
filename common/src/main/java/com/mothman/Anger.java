@@ -20,6 +20,13 @@ public final class Anger {
         return Data.get(level.getServer()).rageUntil > level.getServer().overworld().getGameTime();
     }
 
+    /** Длина охоты: от huntMinSeconds при спокойствии до huntMaxSeconds при полной злости. */
+    static int huntTicks(Level level) {
+        float anger = level.getServer() == null ? 0 : raged(level) ? 100 : Data.get(level.getServer()).anger;
+        int max = Math.max(Config.huntMinSeconds, Config.huntMaxSeconds);
+        return Math.round((Config.huntMinSeconds + (max - Config.huntMinSeconds) * anger / 100F) * 20);
+    }
+
     static int value(MinecraftServer server) {
         return Math.round(Data.get(server).anger);
     }

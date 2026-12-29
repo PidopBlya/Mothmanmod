@@ -48,6 +48,9 @@ public abstract class BaseMothman extends Monster implements GeoEntity {
     private Player noticed;
     private long noticedUntil;
     protected Vec3 lastKnown;
+    /** когда началась охота и сколько она длится; переходит от обличья к обличью */
+    private long huntStart = -1;
+    private int huntTicks;
 
     protected BaseMothman(EntityType<? extends BaseMothman> type, Level level) {
         super(type, level);
@@ -244,7 +247,7 @@ public abstract class BaseMothman extends Monster implements GeoEntity {
             setAnim("eat");
         } else {
             if (execution % 12 == 0 && execution < 100) play("kill", 1F);
-            if (execution > 110) vanish();
+            if (execution > 110) afterKill();
         }
     }
 
@@ -368,9 +371,39 @@ public abstract class BaseMothman extends Monster implements GeoEntity {
         next.moveTo(getX(), getY(), getZ(), getYRot(), 0);
         next.haunt(target);
         next.natural = natural;
+        next.huntStart = huntStart;
+        next.huntTicks = huntTicks;
         next.setHealth(getHealth());
         level().addFreshEntity(next);
         discard();
+    }
+
+    /** Сколько тиков охоты осталось. Выросшая злость продлевает её, остывшая не укорачивает. */
+    protected int huntLeft() {
+        long now = level().getGameTime();
+        if (huntStart < 0) huntStart = now;
+        huntTicks = Math.max(huntTicks, Anger.huntTicks(level()));
+        return (int) (huntStart + huntTicks - now);
+    }
+
+    /** После убийства: если рядом есть другие игроки и время не вышло, охота продолжается. */
+    private void afterKill() {
+        Player killed = prisoner;
+        Player next = level().players().stream()
+                .filter(o -> o != killed && mortal(o) && distanceTo(o) < 48)
+                .min(java.util.Comparator.comparingDouble(this::distanceTo)).orElse(null);
+        if (next == null || huntLeft() <= 0) {
+            vanish();
+            return;
+        }
+        endExecution();
+        victim = next;
+        lastKnown = next.position();
+        noticed = null;
+        if (!(this instanceof HunterMothman)) {
+            HunterMothman hunter = MothmanMod.HUNTER.create(level());
+            if (hunter != null) become(hunter, next);
+        }
     }
 
     protected void becomeHunter(Player target) {

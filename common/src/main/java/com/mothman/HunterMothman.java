@@ -15,7 +15,13 @@ public class HunterMothman extends GroundMothman {
 
     @Override
     protected int lifetime() {
-        return raged() ? 20 * 240 : 20 * 120;
+        return lived + huntLeft();                  // зависит от шкалы злости
+    }
+
+    /** Передышка после того, как выпустил из когтей: не хватает и не взлетает сразу. */
+    void rest() {
+        cooldown = 60;
+        flightWait = 300;
     }
 
     boolean canFly() {

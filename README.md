@@ -15,6 +15,13 @@ Get ready-to-install builds from [GitHub Releases](https://github.com/PidopBlya/
 
 Fabric additionally requires Fabric API `0.92.2+1.20.1`. GeckoLib is bundled. Simple Voice Chat is optional and is only needed for voice-chat integration.
 
+## Gameplay
+
+- **Stealth:** crouch and stay quiet at a distance, and Mothman loses track of you.
+- **Voice:** with Simple Voice Chat, shouting draws its attack.
+- **Hunt length:** depends on hidden anger, from about 1 minute when calm to 4 minutes at full rage.
+- **Grab:** after dropping you it keeps hunting. There is no slow falling, so mind the height.
+
 ## Project layout
 
 - `common/` — shared code and game assets.
