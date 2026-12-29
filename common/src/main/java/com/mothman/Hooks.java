@@ -18,6 +18,7 @@ import net.minecraft.world.phys.AABB;
 /** Общие обработчики событий: загрузчики только пересылают их сюда. */
 public final class Hooks {
     public static void serverTick(MinecraftServer server) {
+        Data.clock(server);
         Anger.tick(server);
     }
 
@@ -72,12 +73,20 @@ public final class Hooks {
             Anger.add(server, value);
             return value;
         })));
+        root.then(Commands.literal("day").then(Commands.argument("value", IntegerArgumentType.integer(1, 1000)).executes(ctx -> {
+            int value = IntegerArgumentType.getInteger(ctx, "value");
+            Data.get(ctx.getSource().getServer()).setDay(value);
+            Director.reset();
+            return value;
+        })));
         root.then(Commands.literal("status").executes(ctx -> {
             var level = ctx.getSource().getLevel();
             int day = Director.day(level);
             String state = Anger.raged(level) ? "hunting_raged" : Director.mayHunt(level) ? "охотится" : "пока не нападает сам";
+            var player = ctx.getSource().getPlayer();
+            String next = player == null ? "" : ", следующая попытка прийти через " + Director.secondsLeft(player) + " с";
             ctx.getSource().sendSuccess(() -> Component.literal("Mothman: день " + day + ", " + state
-                    + ", злость " + Anger.value(ctx.getSource().getServer()) + "/100"), false);
+                    + ", злость " + Anger.value(ctx.getSource().getServer()) + "/100" + next), false);
             return day;
         }));
         dispatcher.register(root);

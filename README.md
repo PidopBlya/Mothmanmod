@@ -22,6 +22,8 @@ Fabric additionally requires Fabric API `0.92.2+1.20.1`. GeckoLib is bundled. Si
 - **Hunt length:** depends on hidden anger, from about 1 minute when calm to 4 minutes at full rage.
 - **Grab:** after dropping you it keeps hunting. There is no slow falling, so mind the height.
 
+- **Days:** counted by the mod itself, so `/time set` no longer resets them. It shows up on its own from day 2.
+
 ## Project layout
 
 - `common/` — shared code and game assets.

@@ -40,7 +40,7 @@ MOTHMAN: Horror Mod 1.0.0 — Minecraft 1.20.1, Forge и Fabric
   Не трогает жителей, големов, приручённых и названных мобов.
 
 НАСТРОЙКИ: config/mothman.properties
-  huntFromDay, quietDays, delayMinSeconds, delayMaxSeconds, spawnRadiusMin/Max,
+  huntFromDay, quietDays, appearMinSeconds, appearMaxSeconds, spawnRadiusMin/Max,
   rageSeconds, sneakSightRange (7), huntMinSeconds (60), huntMaxSeconds (240),
   voiceScreamThresholdDb (-22; если крик не замечает, поставь -28), voiceTalkThresholdDb (-38).
 
@@ -53,3 +53,9 @@ MOTHMAN: Horror Mod 1.0.0 — Minecraft 1.20.1, Forge и Fabric
   cd forge  && gradle build     ->  forge/build/libs
   cd fabric && gradle build     ->  fabric/build/libs
   Общий код лежит в common/.
+
+ДНИ И ПОЯВЛЕНИЕ
+  Дни считает сам мод: /time set их не сбрасывает. 1-й день тихий, со 2-го приходит сам,
+  примерно каждые 1-2,5 минуты (ночью чаще, днём реже). Не приходит в мирной сложности,
+  в Незере и Крае, и пока другой Mothman уже рядом.
+  /mothman status: день и время до следующей попытки. /mothman day <число>: задать день.

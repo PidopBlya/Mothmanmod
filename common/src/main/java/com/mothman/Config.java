@@ -10,7 +10,7 @@ import java.util.Properties;
 /** Настройки: файл config/mothman.properties (одинаковый для Forge и Fabric). */
 public final class Config {
     public static int radiusMin = 20, radiusMax = 48, quietDays = 1, huntFromDay = 5;
-    public static int delayMin = 180, delayMax = 360, rageSeconds = 150, voiceThresholdDb = -22;
+    public static int delayMin = 60, delayMax = 150, rageSeconds = 150, voiceThresholdDb = -22;
     public static int voiceTalkDb = -38, sneakSightRange = 7;
     public static int huntMinSeconds = 60, huntMaxSeconds = 240;
 
@@ -21,12 +21,14 @@ public final class Config {
             if (Files.exists(file)) try (Reader in = Files.newBufferedReader(file)) {
                 p.load(in);
             }
+            p.remove("delayMinSeconds");
+            p.remove("delayMaxSeconds");
             radiusMin = read(p, "spawnRadiusMin", radiusMin, 8, 64);
             radiusMax = read(p, "spawnRadiusMax", radiusMax, 12, 80);
             quietDays = read(p, "quietDays", quietDays, 0, 100);
             huntFromDay = read(p, "huntFromDay", huntFromDay, 1, 100);
-            delayMin = read(p, "delayMinSeconds", delayMin, 20, 3600);
-            delayMax = read(p, "delayMaxSeconds", delayMax, 30, 7200);
+            delayMin = read(p, "appearMinSeconds", delayMin, 20, 3600);
+            delayMax = read(p, "appearMaxSeconds", delayMax, 30, 7200);
             rageSeconds = read(p, "rageSeconds", rageSeconds, 20, 1200);
             voiceThresholdDb = read(p, "voiceScreamThresholdDb", voiceThresholdDb, -60, 0);
             voiceTalkDb = read(p, "voiceTalkThresholdDb", voiceTalkDb, -60, 0);

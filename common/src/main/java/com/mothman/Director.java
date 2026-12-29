@@ -31,7 +31,8 @@ final class Director {
 
     /** День мира, начиная с 1. */
     static int day(Level level) {
-        return (int) (level.getDayTime() / 24000L) + 1;
+        long elapsed = level.getServer() == null ? -1 : Data.get(level.getServer()).elapsed;
+        return (int) ((elapsed < 0 ? level.getDayTime() : elapsed) / 24000L) + 1;
     }
 
     static boolean mayHunt(Level level) {
@@ -49,6 +50,17 @@ final class Director {
 
 static void login(ServerPlayer p) {
         STATES.put(p.getUUID(), new State(delay(p.serverLevel(), p.getRandom())));
+    }
+
+    /** Через сколько секунд он попробует прийти к игроку. */
+    static int secondsLeft(ServerPlayer p) {
+        State s = STATES.get(p.getUUID());
+        return s == null ? 0 : Math.max(0, s.wait / 20);
+    }
+
+    /** Пересчитать паузу, когда день сменили командой. */
+    static void reset() {
+        STATES.clear();
     }
 
     /** Существо разозлилось: приходит почти сразу. */
@@ -69,7 +81,7 @@ static void login(ServerPlayer p) {
         if (day(level) <= Config.quietDays) {                    // тихие дни: только далёкие странные звуки
             omen(p);
             s.wait = delay(level, p.getRandom());
-        } else if (!raged && !level.isNight() && p.getRandom().nextFloat() < 0.6F) {
+        } else if (!raged && !level.isNight() && p.getRandom().nextFloat() < 0.35F) {
             s.wait = delay(level, p.getRandom());                // днём приходит заметно реже
         } else if (appear(p)) {
             BaseMothman.whisperTo(p, "drone", 1F);
