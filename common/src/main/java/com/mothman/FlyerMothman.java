@@ -41,14 +41,13 @@ public class FlyerMothman extends BaseMothman {
         if (lived == 30 || lived % 260 == 0) play("screech", 6F);
     }
 
-    /** Услышал крик с неба: пикирует. */
     @Override
-    void hear(Player p) {
-        super.hear(p);
-        if (!mortal(p) || !canTurnHunter() || !level().canSeeSky(p.blockPosition().above())) return;
-        SkyHunterMothman hunter = MothmanMod.SKY_HUNTER.create(level());
-        if (hunter == null) return;
-        hunter.takeOff();
-        become(hunter, p);
+    protected boolean stalking() {
+        return true;
+    }
+
+    @Override
+    protected void onAttacked(Player p) {
+        vanish();
     }
 }

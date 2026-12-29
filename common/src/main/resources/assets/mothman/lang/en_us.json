@@ -51,5 +51,6 @@
  "subtitles.mothman.tap": "Tap",
  "subtitles.mothman.hiss": "Hiss",
  "subtitles.mothman.hum": "Hum",
- "message.mothman.raged": "§4He is enraged..."
+ "message.mothman.raged": "§4He is enraged...",
+ "message.mothman.fight": "Hit it to break free!"
 }

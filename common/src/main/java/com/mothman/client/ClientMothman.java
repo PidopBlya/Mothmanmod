@@ -101,8 +101,38 @@ public final class ClientMothman {
             super(new ResourceLocation(MothmanMod.ID, "mothman"));
         }
 
+        private static final ResourceLocation RAGED_MODEL = new ResourceLocation(MothmanMod.ID, "geo/entity/mothman_raged.geo.json");
+        private static final ResourceLocation RAGED_TEXTURE = new ResourceLocation(MothmanMod.ID, "textures/entity/mothman_raged.png");
+
+        @Override
+        public ResourceLocation getModelResource(T entity) {
+            return entity.mutated() ? RAGED_MODEL : super.getModelResource(entity);
+        }
+
+        @Override
+        public ResourceLocation getTextureResource(T entity) {
+            return entity.mutated() ? RAGED_TEXTURE : super.getTextureResource(entity);
+        }
+
+        /** Щупальца извиваются сами; когда хватает, тянутся вперёд. */
+        private void tentacles(T entity, AnimationState<T> state) {
+            float t = (entity.tickCount + state.getPartialTick()) * 0.16F;
+            boolean grabbing = entity.anim().startsWith("kill") || entity.anim().equals("grab");
+            for (int i = 0; i < 4; i++) {
+                for (int j = 0; j < 4; j++) {
+                    CoreGeoBone bone = getAnimationProcessor().getBone("tentacle_" + i + "_" + j);
+                    if (bone == null) continue;
+                    float phase = t + i * 1.7F - j * 0.9F;
+                    float reach = grabbing ? (j == 0 ? -0.75F : -0.22F) : 0;
+                    bone.setRotX(reach + Mth.sin(phase) * (grabbing ? 0.1F : 0.2F));
+                    bone.setRotZ(Mth.cos(phase * 0.7F) * 0.18F);
+                }
+            }
+        }
+
         @Override
         public void setCustomAnimations(T entity, long id, AnimationState<T> state) {
+            if (entity.mutated()) tentacles(entity, state);
             CoreGeoBone neck = getAnimationProcessor().getBone("neck");
             EntityModelData data = state.getData(DataTickets.ENTITY_MODEL_DATA);
             if (neck == null || data == null) return;

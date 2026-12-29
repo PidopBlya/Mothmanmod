@@ -39,13 +39,11 @@ final class Director {
         return day(level) >= Config.huntFromDay;
     }
 
-    /** Случайная пауза в тиках. С каждым днём чуть короче, ночью короче ещё. */
+    /** Случайная пауза в тиках. От дня и времени суток не зависит. */
     private static int delay(ServerLevel level, RandomSource random) {
         int min = Config.delayMin * 20;
         int max = Math.max(min, Config.delayMax * 20);
-        double k = Math.max(0.35, 1.0 - 0.07 * Math.max(0, day(level) - 2));
-        if (level.isNight()) k *= 0.6;
-        return (int) ((min + random.nextInt(max - min + 1)) * k);
+        return min + random.nextInt(max - min + 1);
     }
 
 static void login(ServerPlayer p) {
@@ -85,8 +83,7 @@ static void login(ServerPlayer p) {
             s.wait = delay(level, p.getRandom());                // днём приходит заметно реже
         } else if (appear(p)) {
             BaseMothman.whisperTo(p, "drone", 1F);
-            s.wait = raged ? 200 : delay(level, p.getRandom());
-            if (level.isNight() && Home.near(p, 32)) s.wait = s.wait * 3 / 4;   // ночью у дома чаще
+            s.wait = raged ? 20 * 60 : delay(level, p.getRandom());
         } else s.wait = 100;
     }
 

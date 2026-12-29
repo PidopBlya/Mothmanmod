@@ -25,6 +25,16 @@ public class SkyHunterMothman extends BaseMothman {
         return lived + huntLeft();
     }
 
+    @Override
+    protected boolean hunting() {
+        return true;
+    }
+
+    @Override
+    protected void onEscaped() {
+        next(Phase.LEAVE);
+    }
+
     private void next(Phase p) {
         phase = p;
         time = 0;
@@ -136,7 +146,7 @@ public class SkyHunterMothman extends BaseMothman {
 
     @Override
     protected void positionRider(Entity rider, Entity.MoveFunction move) {
-        if (executing()) {
+        if (holding()) {
             super.positionRider(rider, move);
             return;
         }

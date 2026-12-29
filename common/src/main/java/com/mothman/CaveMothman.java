@@ -32,6 +32,11 @@ public class CaveMothman extends HunterMothman {
     }
 
     @Override
+    protected boolean hunting() {
+        return phase == Phase.HUNT;
+    }
+
+    @Override
     protected void act() {
         if (phase == Phase.HUNT) {
             super.act();

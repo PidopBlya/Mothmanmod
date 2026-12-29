@@ -34,7 +34,9 @@ public final class Hooks {
 
     /** Скример показывается только после смерти от существа. */
     public static void death(ServerPlayer p, DamageSource source) {
-        if (!(source.getEntity() instanceof BaseMothman) && !(p.getKillCredit() instanceof BaseMothman)) return;
+        Entity killer = source.getEntity() instanceof BaseMothman ? source.getEntity() : p.getKillCredit();
+        if (!(killer instanceof BaseMothman)) return;
+        BaseMothman.playerKilled(p, killer);
         int variant = p.getRandom().nextInt(MothmanMod.SCARE_VARIANTS);
         Platform.Holder.INSTANCE.sendScare(p, variant);
         p.playNotifySound(MothmanMod.SOUND.get("scare" + variant), net.minecraft.sounds.SoundSource.HOSTILE, 1.5F, 1F);

@@ -7,12 +7,11 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/** 8. Скрежет окна: тянет когти по стеклу и иногда выбивает его. */
+/** 8. Скрежет окна: тянет когти по стеклу и уходит. */
 public class ScratcherMothman extends WallMothman {
     public ScratcherMothman(EntityType<? extends ScratcherMothman> type, Level level) {
         super(type, level);
@@ -54,26 +53,9 @@ public class ScratcherMothman extends WallMothman {
         if (distanceTo(p) < 2.2) {
             scream(p);
             vanish();
-        } else if (time > 140) {
-            // стучит по стеклу: трещины растут, потом оно разлетается
-            if (time == 141 && !(wantsIn() && level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING))) {
-                whisperTo(p, "whisper", 1F);
-                vanish();
-                return;
-            }
-            setAnim("knock");
-            if (time % 10 == 0) {
-                level().playSound(null, spot, glass.getSoundType().getHitSound(), getSoundSource(), 2F, 0.8F);
-                play("knock_hard", 2F);
-                level().destroyBlockProgress(getId(), spot, Math.min(9, (time - 140) / 8));
-            }
-            if (time >= 210) {
-                level().destroyBlockProgress(getId(), spot, -1);
-                level().destroyBlock(spot, false, this);
-                if (enter(p)) return;
-                scream(p);
-                vanish();
-            }
+        } else if (time > 140) {                    // стекло он бьёт только в ярости, а тут уходит
+            whisperTo(p, "whisper", 1F);
+            vanish();
         }
     }
 }

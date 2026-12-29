@@ -17,7 +17,6 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.PathNavigationRegion;
 import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathFinder;
@@ -31,9 +30,7 @@ import net.minecraft.world.phys.Vec3;
 public abstract class GroundMothman extends BaseMothman {
     private static final float[] HEIGHTS = {2.9F, 1.9F, 0.9F};
     private static final EntityDataAccessor<Integer> POSTURE = SynchedEntityData.defineId(GroundMothman.class, EntityDataSerializers.INT);
-    private static final int GLASS_HITS = 6, HIT_TICKS = 9;
-    private int standDelay, breaking;
-    private BlockPos glass;
+    private int standDelay;
 
     protected GroundMothman(EntityType<? extends GroundMothman> type, Level level) {
         super(type, level);
@@ -126,79 +123,42 @@ public abstract class GroundMothman extends BaseMothman {
     /** Идёт к цели; если пути нет (узкая щель), ползёт напрямик. */
     protected void chase(LivingEntity target, double speed) {
         if (tickCount % 5 == 0) {
-            getNavigation().getNodeEvaluator().setCanOpenDoors(raged());
+            getNavigation().getNodeEvaluator().setCanOpenDoors(true);      // путь строится и через двери
             getNavigation().moveTo(target, speed);
         }
         if (getNavigation().isDone() && distanceTo(target) < 10)
             getMoveControl().setWantedPosition(target.getX(), target.getY(), target.getZ(), speed);
     }
 
-    /** Злой открывает деревянные двери. */
-    protected void openDoors(Vec3 target) {
-        if (!raged() || tickCount % 5 != 0) return;
+    /** На охоте выламывает деревянные двери, сразу и без анимации стука. */
+    protected void breakDoors(Vec3 target) {
+        if (tickCount % 5 != 0) return;
         Vec3 to = target.subtract(position()).multiply(1, 0, 1).normalize();
         for (double reach = 0; reach <= 1.4; reach += 0.7) {
             BlockPos pos = BlockPos.containing(getX() + to.x * reach, getY() + 0.2, getZ() + to.z * reach);
             BlockState state = level().getBlockState(pos);
-            if (state.is(BlockTags.WOODEN_DOORS) && state.getBlock() instanceof DoorBlock door && !state.getValue(DoorBlock.OPEN)) {
-                door.setOpen(this, level(), state, pos, true);
-                play("creak", 2F);
-                triggerAnim("action", "attack");
+            if (!state.is(BlockTags.WOODEN_DOORS) || !(state.getBlock() instanceof DoorBlock door) || state.getValue(DoorBlock.OPEN))
+                continue;
+            if (level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) level().destroyBlock(pos, true, this);
+            else door.setOpen(this, level(), state, pos, true);
+            play("knock_hard", 3F);
+            return;
+        }
+    }
+
+    /** Только в ярости: стекло между ним и целью разлетается сразу. */
+    protected void smashGlass(LivingEntity target) {
+        if (!raged() || tickCount % 5 != 0 || !level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) return;
+        for (double height : new double[]{0.5, 1.5, 2.4}) {
+            if (height > getBbHeight()) continue;
+            Vec3 from = position().add(0, height, 0), to = target.getEyePosition();
+            if (from.distanceTo(to) > 3) to = from.add(to.subtract(from).normalize().scale(3));
+            BlockHitResult hit = level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+            if (hit.getType() == HitResult.Type.BLOCK && Places.glass(level().getBlockState(hit.getBlockPos()))
+                    && hit.getLocation().distanceTo(from) < 2.2) {
+                level().destroyBlock(hit.getBlockPos(), false, this);
                 return;
             }
         }
-    }
-
-    /** Если между ним и целью стекло: стучит, оно трещит и разлетается. true = занят стеклом. */
-    protected boolean smashGlass(LivingEntity target) {
-        if (!level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) return false;
-        if (glass == null) {
-            if (tickCount % 10 != 0) return false;
-            for (double height : new double[]{0.5, 1.5, 2.4}) {
-                if (height > getBbHeight()) continue;
-                Vec3 from = position().add(0, height, 0), to = target.getEyePosition();
-                if (from.distanceTo(to) > 3) to = from.add(to.subtract(from).normalize().scale(3));
-                BlockHitResult hit = level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
-                if (hit.getType() == HitResult.Type.BLOCK && Places.glass(level().getBlockState(hit.getBlockPos()))
-                        && hit.getLocation().distanceTo(from) < 2.2) {
-                    glass = hit.getBlockPos().immutable();
-                    breaking = 0;
-                    break;
-                }
-            }
-            if (glass == null) return false;
-        }
-        BlockState state = level().getBlockState(glass);
-        if (!Places.glass(state)) {
-            stopSmashing();
-            return false;
-        }
-        getNavigation().stop();
-        turnTo(Vec3.atCenterOf(glass));
-        setAnim("knock");
-        breaking++;
-        if (breaking % HIT_TICKS == 0) {
-            SoundType sound = state.getSoundType();
-            level().playSound(null, glass, sound.getHitSound(), getSoundSource(), 2F, 0.8F);
-            play("knock_hard", 2F);
-            level().destroyBlockProgress(getId(), glass, Math.min(9, breaking / HIT_TICKS * 9 / GLASS_HITS));
-        }
-        if (breaking >= GLASS_HITS * HIT_TICKS) {
-            level().destroyBlock(glass, false, this);
-            stopSmashing();
-        }
-        return true;
-    }
-
-    private void stopSmashing() {
-        if (glass != null) level().destroyBlockProgress(getId(), glass, -1);
-        glass = null;
-        breaking = 0;
-    }
-
-    @Override
-    public void remove(RemovalReason reason) {
-        if (!level().isClientSide) stopSmashing();
-        super.remove(reason);
     }
 }

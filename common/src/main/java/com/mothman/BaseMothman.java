@@ -16,8 +16,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -36,6 +35,9 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 /** Общая основа всех обличий: анимации, звуки, исчезновение. */
 public abstract class BaseMothman extends Monster implements GeoEntity {
     private static final EntityDataAccessor<String> ANIM = SynchedEntityData.defineId(BaseMothman.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Boolean> RAGED = SynchedEntityData.defineId(BaseMothman.class, EntityDataSerializers.BOOLEAN);
+    /** тик казни, -1 если никого не держит; нужен и клиенту, чтобы жертва не садилась на спину */
+    private static final EntityDataAccessor<Integer> EXECUTION = SynchedEntityData.defineId(BaseMothman.class, EntityDataSerializers.INT);
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     /** сколько тиков существует и сколько тиков в текущей фазе */
     protected int lived, time;
@@ -43,7 +45,9 @@ public abstract class BaseMothman extends Monster implements GeoEntity {
     /** пришло само (а не яйцом или командой): тогда действуют ограничения по дням */
     boolean natural;
     private Player prisoner;
-    private int execution, rescue, lastPress = -10, escapes;
+    private int execution, rescue, lastPress = -10;
+    private boolean fought, wasSwinging, killed;
+    private int stunned, fleeing;
     /** кого и когда в последний раз видел или слышал */
     private Player noticed;
     private long noticedUntil;
@@ -70,6 +74,8 @@ public abstract class BaseMothman extends Monster implements GeoEntity {
     protected void defineSynchedData() {
         super.defineSynchedData();
         entityData.define(ANIM, "auto");
+        entityData.define(RAGED, false);
+        entityData.define(EXECUTION, -1);
     }
 
     public String anim() {
@@ -78,6 +84,11 @@ public abstract class BaseMothman extends Monster implements GeoEntity {
 
     protected void setAnim(String name) {
         entityData.set(ANIM, name);
+    }
+
+    /** Мутировавший облик (виден клиенту). */
+    public boolean mutated() {
+        return entityData.get(RAGED);
     }
 
     public void haunt(Player player) {
@@ -176,7 +187,7 @@ public abstract class BaseMothman extends Monster implements GeoEntity {
 
     /** Громкий голос или крик в голосовом чате рядом. */
     void hear(Player p) {
-        if (!mortal(p) || executing()) return;
+        if (!mortal(p) || executing() || fleeing > 0) return;
         victim = p;
         lastKnown = p.position();
         getLookControl().setLookAt(p, 60F, 60F);
@@ -203,16 +214,63 @@ public abstract class BaseMothman extends Monster implements GeoEntity {
         ejectPassengers();
         p.stopRiding();
         turnTo(p.position());
+        execution = 0;
+        entityData.set(EXECUTION, 0);
+        prisoner = p;
+        Vec3 at = eatingSpot();
+        p.teleportTo(at.x, at.y, at.z);                  // сразу в точку, даже если жертва прыгала
+        p.setDeltaMovement(Vec3.ZERO);
+        p.fallDistance = 0;
         if (!p.startRiding(this, true)) {
+            prisoner = null;
+            entityData.set(EXECUTION, -1);
             doHurtTarget(p);
             return;
         }
-        prisoner = p;
-        execution = 0;
         rescue = 0;
+        fought = false;
+        wasSwinging = true;                              // удар, начатый до захвата, не считается
         getNavigation().stop();
-        setAnim("kill");
+        setAnim(raged() ? "kill_raged" : "kill");
         play("grab", 2F);
+        p.displayClientMessage(Component.translatable("message.mothman.fight"), true);
+    }
+
+    /** Где держат жертву перед пастью. */
+    private Vec3 eatingSpot() {
+        Vec3 f = Vec3.directionFromRotation(0, yBodyRot).scale(1.15);
+        double lift = 0.1 + 0.9 * Math.min(1, Math.max(0, (entityData.get(EXECUTION) - 12) / 16.0));
+        return new Vec3(getX() + f.x, getY() + lift, getZ() + f.z);
+    }
+
+    /** Один шанс на захват: ударил и с вероятностью 50% вырвался. */
+    private boolean fightBack(Player p) {
+        if (fought) return false;
+        fought = true;
+        play("hurt", 2F);
+        if (!random.nextBoolean()) return false;
+        Vec3 away = Vec3.directionFromRotation(0, yBodyRot);
+        endExecution();
+        p.setDeltaMovement(away.x * 0.9, 0.45, away.z * 0.9);
+        p.hurtMarked = true;
+        setAnim("stagger");
+        play("screech", 2F);
+        stunned = 50;
+        return true;
+    }
+
+    /** Пришло в себя после того, как жертва вырвалась. */
+    protected void onEscaped() {
+        setAnim("auto");
+    }
+
+    /** Игрока убили: существо исчезает, а ярость сбрасывается. */
+    static void playerKilled(ServerPlayer p, Entity killer) {
+        if (killer instanceof BaseMothman m) m.killed = true;
+        else p.serverLevel().getEntitiesOfClass(BaseMothman.class, p.getBoundingBox().inflate(96),
+                m -> m.victim == p).forEach(m -> m.killed = true);
+        if (Anger.raged(p.level())) Anger.calm(p.server);
+        Director.login(p);                               // следующий приход не раньше обычной паузы
     }
 
     private void blood(Vec3 at, int count) {
@@ -224,35 +282,36 @@ public abstract class BaseMothman extends Monster implements GeoEntity {
 
     private void runExecution() {
         execution++;
+        entityData.set(EXECUTION, execution);
         setDeltaMovement(getDeltaMovement().multiply(0, 1, 0));
         Player p = prisoner;
-        if (execution < 56) {
-            if (!p.isAlive() || p.getVehicle() != this || !mortal(p)) {
-                endExecution();
-                return;
-            }
-            if (execution == 3 && p instanceof ServerPlayer sp)             // жертва смотрит ему в лицо
-                sp.lookAt(EntityAnchorArgument.Anchor.EYES, position().add(0, 2.4, 0));
-            if (execution == 37 || execution == 41 || execution == 45 || execution == 49) {
-                play("kill", 2F);
-                blood(p.position().add(0, 1.2, 0), 30);
-                ((ServerLevel) level()).broadcastDamageEvent(p, damageSources().mobAttack(this));
-            }
-        } else if (execution == 56) {
+        if (!p.isAlive() || p.getVehicle() != this || !mortal(p)) {
+            endExecution();
+            return;
+        }
+        boolean swinging = p.swinging;
+        if (swinging && !wasSwinging && execution > 4 && fightBack(p)) return;
+        wasSwinging = swinging;
+        if (execution == 3 && p instanceof ServerPlayer sp)             // жертва смотрит ему в лицо
+            sp.lookAt(EntityAnchorArgument.Anchor.EYES, position().add(0, 2.4, 0));
+        if (execution == 37 || execution == 41 || execution == 45 || execution == 49) {
+            play("kill", 2F);
+            blood(p.position().add(0, 1.2, 0), mutated() ? 70 : 30);
+            ((ServerLevel) level()).broadcastDamageEvent(p, damageSources().mobAttack(this));
+        }
+        if (execution >= 56) {
             Vec3 at = p.position().add(0, 1, 0);
-            ejectPassengers();
+            endExecution();
             p.invulnerableTime = 0;
             p.hurt(damageSources().mobAttack(this), 10000F);
             blood(at, 90);
-            setAnim("eat");
-        } else {
-            if (execution % 12 == 0 && execution < 100) play("kill", 1F);
-            if (execution > 110) afterKill();
+            vanish();
         }
     }
 
     private void endExecution() {
         prisoner = null;
+        entityData.set(EXECUTION, -1);
         ejectPassengers();
         setAnim("auto");
     }
@@ -271,13 +330,12 @@ public abstract class BaseMothman extends Monster implements GeoEntity {
 
     @Override
     protected void positionRider(Entity rider, Entity.MoveFunction move) {
-        if (!executing()) {
+        if (!holding()) {
             super.positionRider(rider, move);
             return;
         }
-        Vec3 f = Vec3.directionFromRotation(0, yBodyRot).scale(1.15);
-        double lift = 0.1 + 0.9 * Math.min(1, Math.max(0, (execution - 12) / 16.0));
-        move.accept(rider, getX() + f.x, getY() + lift, getZ() + f.z);
+        Vec3 at = eatingSpot();
+        move.accept(rider, at.x, at.y, at.z);
     }
 
     // методы Forge (на Fabric просто не вызываются)
@@ -294,6 +352,20 @@ public abstract class BaseMothman extends Monster implements GeoEntity {
         super.customServerAiStep();
         lived++;
         time++;
+        entityData.set(RAGED, raged());
+        if (killed) {
+            vanish();
+            return;
+        }
+        if (fleeing > 0) {
+            flee();
+            return;
+        }
+        if (stunned > 0) {
+            getNavigation().stop();
+            if (--stunned == 0) onEscaped();
+            return;
+        }
         if (executing()) {
             runExecution();
             return;
@@ -301,7 +373,7 @@ public abstract class BaseMothman extends Monster implements GeoEntity {
         if (raged()) {
             if (tickCount % 6 == 0 && level() instanceof ServerLevel s)
                 s.sendParticles(new DustParticleOptions(new Vector3f(1F, 0.05F, 0F), 1F), getX(), getY() + getBbHeight() * 0.85, getZ(), 4, 0.3, 0.2, 0.3, 0);
-            if (tickCount > 20 && !(this instanceof HunterMothman) && !(this instanceof SkyHunterMothman)) {
+            if (tickCount > 20 && !stalking() && !(this instanceof HunterMothman) && !(this instanceof SkyHunterMothman)) {
                 Player p = target();
                 if (p != null && distanceTo(p) < 40) {
                     onRage(p);
@@ -310,7 +382,46 @@ public abstract class BaseMothman extends Monster implements GeoEntity {
             }
         }
         if (lived > lifetime() && getPassengers().isEmpty()) vanish();
+        else if (hunting() && mortal(victim) && victim.isInWater() && !victim.isPassenger() && distanceTo(victim) < 48)
+            startFleeing();
         else act();
+    }
+
+    /** Охотится ли прямо сейчас (такое обличье боится воды). */
+    protected boolean hunting() {
+        return false;
+    }
+
+    /** Сталкер только смотрит и исчезает. */
+    protected boolean stalking() {
+        return false;
+    }
+
+    /* ── боится воды: кричит, улетает и исчезает ── */
+
+    private void startFleeing() {
+        fleeing = 1;
+        getNavigation().stop();
+        turnTo(victim.position());
+        setAnim("auto");
+        play("screech", 4F);
+        triggerAnim("action", "scream");
+    }
+
+    private void flee() {
+        fleeing++;
+        getNavigation().stop();
+        setDeltaMovement(Vec3.ZERO);
+        if (fleeing < 30) return;                        // сначала кричит
+        setAnim("fly");
+        noPhysics = true;
+        setNoGravity(true);
+        Vec3 away = victim == null ? Vec3.directionFromRotation(0, getYRot())
+                : position().subtract(victim.position()).multiply(1, 0, 1).normalize();
+        turnTo(position().add(away));
+        setPos(getX() + away.x * 0.6, getY() + 0.55, getZ() + away.z * 0.6);
+        if (fleeing % 12 == 0) play("flap", 3F);
+        if (fleeing > 90) vanish();
     }
 
     protected abstract void act();
@@ -331,7 +442,6 @@ public abstract class BaseMothman extends Monster implements GeoEntity {
     protected void scream(Player p) {
         play("screech", 3F);
         triggerAnim("action", "scream");
-        if (p != null) p.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 100, 0, false, false));
     }
 
     /** Смотрит ли игрок в нашу сторону. */
@@ -378,32 +488,17 @@ public abstract class BaseMothman extends Monster implements GeoEntity {
         discard();
     }
 
-    /** Сколько тиков охоты осталось. Выросшая злость продлевает её, остывшая не укорачивает. */
+    /** Сколько тиков охоты осталось. Ярость продлевает, конец ярости не укорачивает. */
     protected int huntLeft() {
         long now = level().getGameTime();
         if (huntStart < 0) huntStart = now;
-        huntTicks = Math.max(huntTicks, Anger.huntTicks(level()));
+        huntTicks = Math.max(huntTicks, (raged() ? Config.huntRagedSeconds : Config.huntSeconds) * 20);
         return (int) (huntStart + huntTicks - now);
     }
 
-    /** После убийства: если рядом есть другие игроки и время не вышло, охота продолжается. */
-    private void afterKill() {
-        Player killed = prisoner;
-        Player next = level().players().stream()
-                .filter(o -> o != killed && mortal(o) && distanceTo(o) < 48)
-                .min(java.util.Comparator.comparingDouble(this::distanceTo)).orElse(null);
-        if (next == null || huntLeft() <= 0) {
-            vanish();
-            return;
-        }
-        endExecution();
-        victim = next;
-        lastKnown = next.position();
-        noticed = null;
-        if (!(this instanceof HunterMothman)) {
-            HunterMothman hunter = MothmanMod.HUNTER.create(level());
-            if (hunter != null) become(hunter, next);
-        }
+    /** Держит ли жертву перед пастью (работает и на клиенте). */
+    protected boolean holding() {
+        return entityData.get(EXECUTION) >= 0;
     }
 
     protected void becomeHunter(Player target) {
@@ -430,12 +525,17 @@ public abstract class BaseMothman extends Monster implements GeoEntity {
         if (source.is(DamageTypes.IN_WALL)) return false;
         boolean result = super.hurt(source, amount);
         if (result && !level().isClientSide && source.getEntity() instanceof Player p && !p.isCreative()) {
+            if (fleeing > 0) return true;
             Anger.add(level().getServer(), 4F + amount * 1.5F);
             Noise.make(p, 64, 100, false);               // кто бьёт, тот себя выдал
             if (!isAlive()) return true;
+            if (executing() && p == prisoner) {
+                fightBack(p);
+                return true;
+            }
             if (executing()) {                                   // друзья могут отбить жертву
                 rescue += (int) amount;
-                if (p != prisoner && rescue >= 20) endExecution();
+                if (rescue >= 20) endExecution();
                 return true;
             }
             onAttacked(p);
@@ -487,7 +587,7 @@ public abstract class BaseMothman extends Monster implements GeoEntity {
                 else if (moving) name = name.equals("auto_run") ? "run" : "walk";
                 else name = "idle";
             }
-            if (name.equals("kill") || name.equals("drop"))
+            if (name.startsWith("kill") || name.equals("drop") || name.equals("stagger"))
                 return state.setAndContinue(RawAnimation.begin().thenPlayAndHold("animation.mothman." + name));
             return state.setAndContinue(loop(name));
         }));

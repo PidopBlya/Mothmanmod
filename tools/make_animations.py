@@ -179,6 +179,45 @@ def falling(roll, pitch, height, spread, mouth):
 A["drop"] = anim(0.9, [(0, *cocoon(0, .34, 30, 0)), (0.2, *falling(150, 10, 44, 50, 70)), (0.55, *falling(30, 25, 10, 40, 70)),
                        (0.9, *falling(0, 14, 0, 0, 40))], loop=False)
 
+# ── лаз в 2 блока: присел и подтягивает себя обеими руками ──
+def pull(arm, fore, lean, thigh, shin, surge, bob):
+    return (P(wings(40, -8), both(arm=(arm, -10, 0), forearm=(fore, 0, 0), hand=(-10, 0, 0),
+              thigh=(thigh, -16, 0), shin=(shin, 0, 0), foot=(thigh * -.2 - shin * .45, 0, 0), antenna=(55, 0, 0)),
+              hips=(18, 0, 0), chest=(lean, 0, 0), head=(-lean - 14, 0, 0)), (0, surge, -18.5 + bob))
+reach, plant, drag = pull(-158, -18, 56, -88, 128, 4, 1), pull(-142, -36, 62, -94, 134, 1, -0.5), pull(-134, -64, 50, -72, 122, -7, 2)
+A["duck"] = anim(1.3, [(0, *reach), (0.35, *plant), (0.9, *drag), (1.3, *reach)])
+for bone in ("wing_fore_L", "wing_fore_R", "wing_hind_L", "wing_hind_R"):       # крылья поджаты, чтобы не цеплять потолок
+    A["duck"]["bones"][bone]["scale"] = [0.36, 0.36, 0.36]
+
+# ── ярость: растягивает жертву и отрывает конечности (первые 2.8 с, потом исчезает) ──
+def rend(arm, spread, fore, chest, head, mouth, twist=0, lift=0):
+    return (P(wings(10, 34), crouch if lift == 0 else both(thigh=(-8, 0, 0), shin=(12, 0, 0)), MOUTH(mouth),
+              chest=(chest, 0, twist), head=(head, 0, -twist),
+              arm_L=(arm, -spread, 0), arm_R=(arm, spread, 0), forearm_L=(fore, 0, 0), forearm_R=(fore, 0, 0),
+              hand_L=(-35, -spread * .4, 0), hand_R=(-35, spread * .4, 0)), (0, 0, 0 if lift else -9))
+A["kill_raged"] = anim(2.8, [
+    (0.0, *rend(10, 0, -10, 20, -15, 0)),
+    (0.45, *rend(-75, -8, -20, 40, -30, 60)),                    # бросок
+    (0.75, *rend(-55, -10, -45, 30, -15, 30)),                    # схватил двумя руками
+    (1.4, *rend(-80, -14, -50, -6, 6, 40, lift=1)),               # поднял
+    (1.75, *rend(-84, -6, -40, -10, 20, 75, lift=1)),
+    (1.9, *rend(-80, 34, -20, -14, 24, 80, 10, lift=1)),          # рывок в стороны
+    (2.05, *rend(-82, 6, -44, -4, 14, 30, -8, lift=1)),
+    (2.3, *rend(-74, 68, -8, -18, 30, 85, 16, lift=1)),           # отрывает
+    (2.55, *rend(-40, 92, -4, -22, -28, 90, -10, lift=1)),        # разводит куски, ревёт
+    (2.8, *rend(-30, 96, -6, -16, -34, 70, lift=1)),
+], loop=False)
+
+# ── жертва вырвалась: отшатнулся, закрылся, мотает головой ──
+def recoil(lean, arm, spread, head_z, mouth, back):
+    return (P(wings(30, 20), both(thigh=(-18, -6, 0), shin=(34, 0, 0), foot=(-16, 0, 0)), MOUTH(mouth),
+              chest=(lean, 0, head_z * .4), head=(lean * .8, head_z, head_z),
+              arm_L=(arm, -spread, 0), arm_R=(arm, spread, 0), forearm_L=(-70, 0, 0), forearm_R=(-70, 0, 0)), (0, back, -3))
+A["stagger"] = anim(2.5, [(0, *recoil(10, -50, 0, 0, 20, 0)), (0.2, *recoil(-34, -20, 55, 0, 85, 7)),
+                          (0.55, *recoil(-20, -110, -10, 26, 40, 8)), (0.9, *recoil(14, -115, -12, -26, 10, 7)),
+                          (1.3, *recoil(18, -100, -6, 18, 0, 6)), (1.8, *recoil(6, -40, 10, -8, 50, 4)),
+                          (2.5, *recoil(8, -6, 6, 0, 0, 0))], loop=False)
+
 with open(PATH, encoding="utf-8") as f:
     data = json.load(f)
 for name, a in A.items():

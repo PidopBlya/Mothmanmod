@@ -24,6 +24,17 @@ public class HunterMothman extends GroundMothman {
         flightWait = 300;
     }
 
+    @Override
+    protected boolean hunting() {
+        return true;
+    }
+
+    @Override
+    protected void onEscaped() {
+        setAnim("auto");
+        rest();
+    }
+
     boolean canFly() {
         return true;
     }
@@ -44,9 +55,9 @@ public class HunterMothman extends GroundMothman {
         double d = distanceTo(p);
         if (hunted % 50 == 0) play("chase", 2F);
         if (hunted % 25 == 0 && d < 24) whisperTo(p, "heartbeat", 1F);
-        if (smashGlass(p)) return;
+        smashGlass(p);
         setAnim("auto_run");
-        openDoors(p.position());
+        breakDoors(p.position());
         chase(p, raged() ? 1.6 : 1.4);
         if (isInWater()) {
             Vec3 dir = p.position().subtract(position()).normalize();
@@ -101,7 +112,7 @@ public class HunterMothman extends GroundMothman {
                     lastKnown.z + random.nextInt(13) - 6, 0.8);
             play("breath", 1.5F);
         }
-        openDoors(lastKnown);
+        breakDoors(lastKnown);
     }
 
     private boolean unreachable(Player p) {
