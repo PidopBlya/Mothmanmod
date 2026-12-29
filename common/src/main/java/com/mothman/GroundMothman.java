@@ -134,9 +134,9 @@ public abstract class GroundMothman extends BaseMothman {
     }
 
     /** Злой открывает деревянные двери. */
-    protected void openDoors(LivingEntity target) {
+    protected void openDoors(Vec3 target) {
         if (!raged() || tickCount % 5 != 0) return;
-        Vec3 to = target.position().subtract(position()).multiply(1, 0, 1).normalize();
+        Vec3 to = target.subtract(position()).multiply(1, 0, 1).normalize();
         for (double reach = 0; reach <= 1.4; reach += 0.7) {
             BlockPos pos = BlockPos.containing(getX() + to.x * reach, getY() + 0.2, getZ() + to.z * reach);
             BlockState state = level().getBlockState(pos);

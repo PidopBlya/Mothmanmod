@@ -1,8 +1,8 @@
-MOTHMAN: Horror Mod 3.0 — Minecraft 1.20.1, Forge и Fabric
+MOTHMAN: Horror Mod 1.0.0 — Minecraft 1.20.1, Forge и Fabric
 
 УСТАНОВКА
-  Forge 47.3.0+ : mothman-forge-1.20.1-3.0.0.jar в папку mods.
-  Fabric        : mothman-fabric-1.20.1-3.0.0.jar + Fabric API в папку mods.
+  Forge 47.3.0+ : mothman-forge-1.20.1-1.0.0.jar в папку mods.
+  Fabric        : mothman-fabric-1.20.1-1.0.0.jar + Fabric API в папку mods.
   GeckoLib уже внутри. Крики слышны, только если стоит Simple Voice Chat (на сервере и у игроков).
   В мультиплеере мод нужен и на сервере, и у каждого игрока.
 
@@ -14,10 +14,17 @@ MOTHMAN: Horror Mod 3.0 — Minecraft 1.20.1, Forge и Fabric
   5+  полная охота
   Приходит в основном ночью, днём заметно реже.
 
-ШКАЛА ЗЛОСТИ (вверху экрана)
+ЗЛОСТЬ (скрытая, на экране не показывается)
   Растёт: удары по нему, крик в голосовой чат, ломание его построек (и домов, когда он рядом).
-  100 = hunting_raged: открывает деревянные двери, быстрее и бьёт сильнее, приходит сам
-  (даже раньше 5-го дня, кроме 1-го). Длится 150 секунд. Спокойствие медленно снижает шкалу.
+  Полная = hunting_raged: открывает деревянные двери, быстрее и бьёт сильнее, приходит сам
+  (даже раньше 5-го дня, кроме 1-го). Длится 150 секунд. В спокойствии злость остывает.
+
+СЛУХ И СКРЫТНОСТЬ
+  Крадёшься (Shift) дальше 7 блоков и молчишь: он тебя не замечает и ищет там, где заметил раньше.
+  Не крадёшься: замечает, как обычно.
+  Обычный разговор в Simple Voice Chat (до 20 блоков) и ломаемые блоки выдают твоё место.
+  Громкий голос или крик (до 64 блоков): агрится на крикуна. Шёпот чата не слышит.
+  До дня охоты на крик только подходит, если ещё не в ярости.
 
 ЧТО УМЕЕТ
   Приседает в проходах высотой 2 блока, ползёт в лазах высотой 1.
@@ -29,7 +36,8 @@ MOTHMAN: Horror Mod 3.0 — Minecraft 1.20.1, Forge и Fabric
 
 НАСТРОЙКИ: config/mothman.properties
   huntFromDay, quietDays, delayMinSeconds, delayMaxSeconds, spawnRadiusMin/Max,
-  rageSeconds, voiceScreamThresholdDb (-16; если крик не замечает, поставь -24).
+  rageSeconds, sneakSightRange (7),
+  voiceScreamThresholdDb (-22; если крик не замечает, поставь -28), voiceTalkThresholdDb (-38).
 
 КОМАНДЫ (нужны читы)
   /mothman spawn <hunter|stalker|flyer|sky_hunter|window|butcher|knocker|scratcher|cave>
@@ -39,4 +47,4 @@ MOTHMAN: Horror Mod 3.0 — Minecraft 1.20.1, Forge и Fabric
 СБОРКА (нужны JDK 17 и 21, Gradle 8.12.1)
   cd forge  && gradle build     ->  forge/build/libs
   cd fabric && gradle build     ->  fabric/build/libs
-  Общий код лежит в common/. Позы приседания и ползания: tools/make_crawl.py.
+  Общий код лежит в common/.

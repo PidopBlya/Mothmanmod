@@ -33,10 +33,9 @@ import java.util.List;
 @Mod(MothmanMod.ID)
 public class MothmanForge implements Platform {
     private record Scare(int variant) {}
-    private record AngerMsg(int anger, boolean raged) {}
 
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            new ResourceLocation(MothmanMod.ID, "main"), () -> "3", "3"::equals, "3"::equals);
+            new ResourceLocation(MothmanMod.ID, "main"), () -> "1.0", "1.0"::equals, "1.0"::equals);
     private final List<Item> eggs = new ArrayList<>();
 
     public MothmanForge() {
@@ -48,13 +47,6 @@ public class MothmanForge implements Platform {
 
         CHANNEL.registerMessage(0, Scare.class, (m, buf) -> buf.writeByte(m.variant()), buf -> new Scare(buf.readByte()), (m, ctx) -> {
             ctx.get().enqueueWork(() -> ForgeClient.scare(m.variant()));
-            ctx.get().setPacketHandled(true);
-        });
-        CHANNEL.registerMessage(1, AngerMsg.class, (m, buf) -> {
-            buf.writeByte(m.anger());
-            buf.writeBoolean(m.raged());
-        }, buf -> new AngerMsg(buf.readByte(), buf.readBoolean()), (m, ctx) -> {
-            ctx.get().enqueueWork(() -> ForgeClient.anger(m.anger(), m.raged()));
             ctx.get().setPacketHandled(true);
         });
 
@@ -112,10 +104,5 @@ public class MothmanForge implements Platform {
     @Override
     public void sendScare(ServerPlayer player, int variant) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new Scare(variant));
-    }
-
-    @Override
-    public void sendAnger(ServerPlayer player, int anger, boolean raged) {
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new AngerMsg(anger, raged));
     }
 }

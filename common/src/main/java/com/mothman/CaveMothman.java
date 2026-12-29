@@ -56,7 +56,9 @@ public class CaveMothman extends HunterMothman {
         boolean near = p != null && distanceTo(p) < 13;
         setAnim(near ? "hang_look" : "hang");
         if (near && time % 70 == 1) play("ambient", 1.2F);
-        if (level().getBlockState(ceiling).isAir() || mortal(p) && distanceTo(p) < 6.5 && hasLineOfSight(p)) release(p);
+        // мимо крадущегося не срывается, пока тот не окажется прямо под ним
+        boolean noticed = mortal(p) && hasLineOfSight(p) && distanceTo(p) < (p.isCrouching() ? 3 : 6.5);
+        if (level().getBlockState(ceiling).isAir() || noticed) release(p);
     }
 
     private void startHunt() {
@@ -79,6 +81,12 @@ public class CaveMothman extends HunterMothman {
     @Override
     boolean canFly() {
         return false;
+    }
+
+    @Override
+    void hear(Player p) {
+        super.hear(p);
+        if (mortal(p)) release(p);
     }
 
     @Override

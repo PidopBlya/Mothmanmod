@@ -44,6 +44,10 @@ public abstract class BaseMothman extends Monster implements GeoEntity {
     boolean natural;
     private Player prisoner;
     private int execution, rescue, lastPress = -10, escapes;
+    /** кого и когда в последний раз видел или слышал */
+    private Player noticed;
+    private long noticedUntil;
+    protected Vec3 lastKnown;
 
     protected BaseMothman(EntityType<? extends BaseMothman> type, Level level) {
         super(type, level);
@@ -107,11 +111,77 @@ public abstract class BaseMothman extends Monster implements GeoEntity {
         return Anger.raged(level());
     }
 
-    /** Услышал крик в голосовом чате. */
+    /* ── зрение и слух: кто затаился, того он не замечает ── */
+
+    private boolean hears(Player p) {
+        Noise.Sound s = Noise.of(p);
+        return s != null && distanceTo(p) <= s.radius();
+    }
+
+    /** Стоящих и идущих замечает как раньше, крадущегося (Shift) только вблизи и на виду. */
+    protected boolean senses(Player p) {
+        if (!mortal(p) || p.level() != level()) return false;
+        if (hears(p)) return true;
+        double d = distanceTo(p);
+        if (d >= 64) return false;
+        if (!p.isCrouching() || d < 2.5) return true;
+        return d < Config.sneakSightRange && hasLineOfSight(p);
+    }
+
+    /**
+     * Цель для нападения: тот, кто рядом, иначе самый недавний крикун, иначе ближайший замеченный.
+     * null, если никого не видно и не слышно; тогда lastKnown хранит, где искать.
+     */
+    protected Player target() {
+        Player close = null, shouter = null, seen = null;
+        double closeDistance = 4, seenDistance = Double.MAX_VALUE;
+        long latest = Long.MIN_VALUE;
+        for (Player p : level().players()) {
+            if (!senses(p)) continue;
+            double d = distanceTo(p);
+            if (d < closeDistance) {
+                close = p;
+                closeDistance = d;
+            }
+            Noise.Sound s = Noise.of(p);
+            if (s != null && s.loud() && s.at() > latest) {
+                shouter = p;
+                latest = s.at();
+            }
+            if (d < seenDistance) {
+                seen = p;
+                seenDistance = d;
+            }
+        }
+        Player best = close != null ? close : shouter != null ? shouter : seen;
+        long now = level().getGameTime();
+        // не мечется между двумя игроками на почти равном расстоянии
+        if (best != null && best == seen && close == null && noticed != null && noticed != best
+                && senses(noticed) && distanceTo(noticed) <= seenDistance + 3) best = noticed;
+        if (best != null) {
+            noticed = best;
+            noticedUntil = now + 20;
+            victim = best;
+            lastKnown = best.position();
+            return best;
+        }
+        // секунду после потери ещё помнит, где цель
+        if (noticed != null && now < noticedUntil && mortal(noticed) && noticed.level() == level()) return noticed;
+        noticed = null;
+        return null;
+    }
+
+    /** Громкий голос или крик в голосовом чате рядом. */
     void hear(Player p) {
-        if (!mortal(p)) return;
-        if (victim == null || distanceTo(p) <= distanceTo(victim) + 8) victim = p;
+        if (!mortal(p) || executing()) return;
+        victim = p;
+        lastKnown = p.position();
         getLookControl().setLookAt(p, 60F, 60F);
+    }
+
+    /** Можно ли уже перейти в охоту (по дням, ярости или призван вручную). */
+    protected boolean canTurnHunter() {
+        return !natural || raged() || Director.mayHunt(level());
     }
 
     /* ── казнь: хватает игрока, поднимает и рвёт. Видят все вокруг. ── */
@@ -229,8 +299,8 @@ public abstract class BaseMothman extends Monster implements GeoEntity {
             if (tickCount % 6 == 0 && level() instanceof ServerLevel s)
                 s.sendParticles(new DustParticleOptions(new Vector3f(1F, 0.05F, 0F), 1F), getX(), getY() + getBbHeight() * 0.85, getZ(), 4, 0.3, 0.2, 0.3, 0);
             if (tickCount > 20 && !(this instanceof HunterMothman) && !(this instanceof SkyHunterMothman)) {
-                Player p = victim();
-                if (mortal(p) && distanceTo(p) < 40) {
+                Player p = target();
+                if (p != null && distanceTo(p) < 40) {
                     onRage(p);
                     return;
                 }
@@ -304,7 +374,7 @@ public abstract class BaseMothman extends Monster implements GeoEntity {
     }
 
     protected void becomeHunter(Player target) {
-        if (natural && !raged() && !Director.mayHunt(level())) {             // ещё слишком рано: только пугает и уходит
+        if (!canTurnHunter()) {             // ещё слишком рано: только пугает и уходит
             vanish();
             return;
         }
@@ -328,6 +398,7 @@ public abstract class BaseMothman extends Monster implements GeoEntity {
         boolean result = super.hurt(source, amount);
         if (result && !level().isClientSide && source.getEntity() instanceof Player p && !p.isCreative()) {
             Anger.add(level().getServer(), 4F + amount * 1.5F);
+            Noise.make(p, 64, 100, false);               // кто бьёт, тот себя выдал
             if (!isAlive()) return true;
             if (executing()) {                                   // друзья могут отбить жертву
                 rescue += (int) amount;

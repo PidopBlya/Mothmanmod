@@ -18,8 +18,14 @@ public class StalkerMothman extends GroundMothman {
     protected void act() {
         updatePosture();
         setAnim("auto_stalk");
-        Player p = victim();
-        if (p == null) return;
+        Player p = target();
+        if (p == null) {                       // никого не видно и не слышно
+            if (lastKnown != null && position().distanceToSqr(lastKnown) > 100) {
+                if (time % 20 == 0) getNavigation().moveTo(lastKnown.x, lastKnown.y, lastKnown.z, 0.7);
+            } else getNavigation().stop();
+            if (time > 700) vanish();
+            return;
+        }
         getLookControl().setLookAt(p, 30F, 30F);
         double d = distanceTo(p);
         if (level().players().stream().anyMatch(o -> !o.isSpectator() && watchedBy(o, 0.95, 48) && hasLineOfSight(o))) {
@@ -36,7 +42,7 @@ public class StalkerMothman extends GroundMothman {
             if (time % 10 == 0) getNavigation().moveTo(p, 0.85);
         } else getNavigation().stop();
         if (time % 100 == 40) whisperTo(p, "breath", (float) Math.max(0.2, 1 - d / 30));
-        if (mortal(p) && lived > 100 && (d < 6 || time > 700)) becomeHunter(p);
+        if (lived > 100 && (d < 6 || time > 700)) becomeHunter(p);
     }
 
     private void appearBehind(Player p) {
@@ -54,6 +60,12 @@ public class StalkerMothman extends GroundMothman {
             }
         }
         vanish();
+    }
+
+    @Override
+    void hear(Player p) {
+        super.hear(p);
+        if (mortal(p) && canTurnHunter()) becomeHunter(p);      // раньше времени только подходит на звук
     }
 
     @Override

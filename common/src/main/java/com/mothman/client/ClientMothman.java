@@ -7,7 +7,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -20,22 +19,16 @@ import software.bernie.geckolib.model.data.EntityModelData;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
-/** Клиентская часть: модель, туман, шкала злости и скример после смерти. */
+/** Клиентская часть: модель, туман и скример после смерти. */
 public final class ClientMothman {
     private static final int SCARE_TICKS = 40;
-    private static int scare, variant, heart, drone, anger;
-    private static boolean raged;
+    private static int scare, variant, heart, drone;
     /** насколько близко существо: 0..1 */
     public static float dread;
 
     public static void scare(int which) {
         scare = SCARE_TICKS;
         variant = Math.floorMod(which, MothmanMod.SCARE_VARIANTS);
-    }
-
-    public static void anger(int value, boolean rage) {
-        anger = value;
-        raged = rage;
     }
 
     public static float scale(EntityType<?> type) {
@@ -52,8 +45,6 @@ public final class ClientMothman {
         if (mc.level == null || mc.player == null) {
             dread = 0;
             scare = 0;
-            anger = 0;
-            raged = false;
             return;
         }
         if (mc.isPaused()) return;
@@ -75,7 +66,7 @@ public final class ClientMothman {
         }
     }
 
-    /** Темнота по краям и шкала злости. */
+    /** Темнота по краям. */
     public static void hud(GuiGraphics g, int w, int h) {
         if (dread > 0.05F) {
             int edge = (int) (dread * 190) << 24;
@@ -83,14 +74,6 @@ public final class ClientMothman {
             g.fillGradient(0, h - h / 3, w, h, 0, edge);
         }
         Minecraft mc = Minecraft.getInstance();
-        if ((anger > 0 || raged) && !mc.options.hideGui) {
-            int width = 100, x = w / 2 - width / 2, y = 14;
-            g.fill(x - 1, y - 1, x + width + 1, y + 6, 0xC0000000);
-            int colour = raged && (System.currentTimeMillis() / 200) % 2 == 0 ? 0xFFFF3030 : 0xFFA00000;
-            g.fill(x, y, x + (raged ? width : anger), y + 5, colour);
-            Component label = Component.translatable(raged ? "hud.mothman.raged" : "hud.mothman.anger");
-            g.drawCenteredString(mc.font, label, w / 2, y - 11, raged ? 0xFF5050 : 0xC0C0C0);
-        }
         if (mc.screen == null) screamer(g, w, h);
     }
 

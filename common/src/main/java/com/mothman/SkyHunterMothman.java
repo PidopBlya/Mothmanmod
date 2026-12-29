@@ -55,17 +55,22 @@ public class SkyHunterMothman extends BaseMothman {
 
     @Override
     protected void act() {
-        Player p = victim();
+        Player p = target();
+        boolean aware = p != null;
         if (phase == Phase.CARRY && getFirstPassenger() instanceof Player held) p = held;
-        if (p == null) { vanish(); return; }
+        else if (p == null) p = victim;
+        if (p == null || p.level() != level() || p.isRemoved()) { vanish(); return; }
         if (time % 14 == 1 && phase != Phase.DIVE) play("flap", 2F);
         noPhysics = phase == Phase.CIRCLE || phase == Phase.LEAVE;
         switch (phase) {
             case CIRCLE -> {
                 setAnim("fly");
                 double a = lived * 0.07;
-                steer(p.position().add(Math.cos(a) * 11, 12, Math.sin(a) * 11), 0.8);
-                if (time > 80) {
+                Vec3 centre = aware || lastKnown == null ? p.position() : lastKnown;
+                steer(centre.add(Math.cos(a) * 11, 12, Math.sin(a) * 11), 0.8);
+                if (!aware) {                        // цель затаилась: кружит и улетает
+                    if (time > 240) next(Phase.LEAVE);
+                } else if (time > 80) {
                     scream(p);
                     next(Phase.DIVE);
                 }

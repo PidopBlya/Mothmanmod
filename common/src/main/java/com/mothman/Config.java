@@ -10,7 +10,8 @@ import java.util.Properties;
 /** Настройки: файл config/mothman.properties (одинаковый для Forge и Fabric). */
 public final class Config {
     public static int radiusMin = 20, radiusMax = 48, quietDays = 1, huntFromDay = 5;
-    public static int delayMin = 180, delayMax = 360, rageSeconds = 150, voiceThresholdDb = -16;
+    public static int delayMin = 180, delayMax = 360, rageSeconds = 150, voiceThresholdDb = -22;
+    public static int voiceTalkDb = -38, sneakSightRange = 7;
 
     public static void load(Path dir) {
         Path file = dir.resolve("mothman.properties");
@@ -27,6 +28,8 @@ public final class Config {
             delayMax = read(p, "delayMaxSeconds", delayMax, 30, 7200);
             rageSeconds = read(p, "rageSeconds", rageSeconds, 20, 1200);
             voiceThresholdDb = read(p, "voiceScreamThresholdDb", voiceThresholdDb, -60, 0);
+            voiceTalkDb = read(p, "voiceTalkThresholdDb", voiceTalkDb, -60, 0);
+            sneakSightRange = read(p, "sneakSightRange", sneakSightRange, 3, 32);
             Files.createDirectories(dir);
             try (Writer out = Files.newBufferedWriter(file)) {
                 p.store(out, "Mothman Horror");

@@ -136,7 +136,7 @@ public class ButcherMothman extends GroundMothman {
             play("kill", 1F);
             blood(getX() + f.x * 1.4, getY() + 0.5, getZ() + f.z * 1.4, 14);
         }
-        if (p != null && distanceTo(p) < 7 && time > 20) {
+        if (senses(p) && distanceTo(p) < 7 && time > 20) {
             scream(p);
             if (mortal(p)) becomeHunter(p);
             else vanish();
@@ -154,6 +154,15 @@ public class ButcherMothman extends GroundMothman {
     public void remove(Entity.RemovalReason reason) {
         if (!level().isClientSide) release();
         super.remove(reason);
+    }
+
+    @Override
+    void hear(Player p) {
+        super.hear(p);
+        if (mortal(p) && canTurnHunter()) {
+            release();
+            becomeHunter(p);
+        }
     }
 
     @Override

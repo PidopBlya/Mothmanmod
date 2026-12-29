@@ -18,11 +18,6 @@ public class MothmanFabricClient implements ClientModInitializer {
             int variant = buf.readByte();
             client.execute(() -> ClientMothman.scare(variant));
         });
-        ClientPlayNetworking.registerGlobalReceiver(MothmanFabric.ANGER, (client, handler, buf, sender) -> {
-            int anger = buf.readByte();
-            boolean raged = buf.readBoolean();
-            client.execute(() -> ClientMothman.anger(anger, raged));
-        });
         ClientTickEvents.END_CLIENT_TICK.register(client -> ClientMothman.tick());
         HudRenderCallback.EVENT.register((g, partial) ->
                 ClientMothman.hud(g, g.guiWidth(), g.guiHeight()));

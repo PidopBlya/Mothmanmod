@@ -36,7 +36,6 @@ public final class Anger {
                 p.playNotifySound(MothmanMod.SOUND.get("screech"), SoundSource.HOSTILE, 2F, 0.6F);
                 Director.hurry(p);
             }
-            sync(server);
         }
         d.setDirty();
     }
@@ -46,7 +45,6 @@ public final class Anger {
         d.anger = 0;
         d.rageUntil = 0;
         d.setDirty();
-        sync(server);
     }
 
     static void tick(MinecraftServer server) {
@@ -63,19 +61,12 @@ public final class Anger {
             d.anger = Math.max(0, d.anger - 0.2F);               // полностью остывает примерно за 4 минуты
             d.setDirty();
         }
-        sync(server);
-    }
-
-    private static void sync(MinecraftServer server) {
-        Data d = Data.get(server);
-        boolean raged = d.rageUntil > server.overworld().getGameTime();
-        for (ServerPlayer p : server.getPlayerList().getPlayers())
-            Platform.Holder.INSTANCE.sendAnger(p, Math.round(d.anger), raged);
     }
 
     /** Игрок сломал блок: постройки мода злят сильно, обычные стены - только если существо рядом. */
     static void broke(ServerPlayer p, BlockPos pos, BlockState state) {
         if (p.isCreative()) return;
+        Noise.make(p, 20, 40, false);                       // ломаемый блок слышно даже на корточках
         ServerLevel level = p.serverLevel();
         var registry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
         for (var structure : level.structureManager().getAllStructuresAt(pos).keySet()) {
@@ -91,9 +82,16 @@ public final class Anger {
         if (building && !level.getEntitiesOfClass(BaseMothman.class, new AABB(pos).inflate(48)).isEmpty()) add(p.server, 2);
     }
 
-    /** Крик в Simple Voice Chat: злит и привлекает. Вызывать только из серверного потока. */
-    public static void shout(ServerPlayer p) {
+    /** Обычный разговор в Simple Voice Chat: выдаёт место тем, кто неподалёку, но не злит. */
+    static void talk(ServerPlayer p) {
         if (!p.isAlive() || p.isCreative() || p.isSpectator()) return;
+        Noise.make(p, 20, 60, false);
+    }
+
+    /** Громкий голос или крик: злит и натравливает. Вызывать только из серверного потока. */
+    static void shout(ServerPlayer p) {
+        if (!p.isAlive() || p.isCreative() || p.isSpectator()) return;
+        Noise.make(p, 64, 160, true);
         var near = p.serverLevel().getEntitiesOfClass(BaseMothman.class, p.getBoundingBox().inflate(64));
         add(p.server, near.isEmpty() ? 2.5F : 6F);
         near.forEach(m -> m.hear(p));

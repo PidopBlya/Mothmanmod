@@ -13,7 +13,8 @@ import java.util.concurrent.ConcurrentHashMap;
 /** Плагин Simple Voice Chat. Класс загружается только если voice chat установлен. */
 public class VoiceHandler implements VoicechatPlugin {
     private final Map<UUID, OpusDecoder> decoders = new ConcurrentHashMap<>();
-    private final Map<UUID, Long> last = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> lastShout = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> lastTalk = new ConcurrentHashMap<>();
 
     @Override
     public String getPluginId() {
@@ -39,10 +40,15 @@ public class VoiceHandler implements VoicechatPlugin {
         double sum = 0;
         for (short s : pcm) sum += (double) s * s;
         double db = 20 * Math.log10(Math.sqrt(sum / Math.max(1, pcm.length)) / 32768.0 + 1e-9);
-        if (db < Config.voiceThresholdDb) return;
+        if (db < Config.voiceTalkDb) return;
+        boolean loud = db >= Config.voiceThresholdDb;
         long now = System.currentTimeMillis();
-        if (now - last.getOrDefault(p.getUUID(), 0L) < 500) return;
-        last.put(p.getUUID(), now);
-        p.server.execute(() -> Anger.shout(p));
+        Map<UUID, Long> sent = loud ? lastShout : lastTalk;     // разговор не должен глушить крик
+        if (now - sent.getOrDefault(p.getUUID(), 0L) < 500) return;
+        sent.put(p.getUUID(), now);
+        p.server.execute(() -> {
+            if (loud) Anger.shout(p);
+            else Anger.talk(p);
+        });
     }
 }

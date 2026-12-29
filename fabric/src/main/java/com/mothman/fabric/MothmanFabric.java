@@ -27,7 +27,6 @@ import java.util.List;
 
 public class MothmanFabric implements ModInitializer, Platform {
     public static final ResourceLocation SCARE = new ResourceLocation(MothmanMod.ID, "scare");
-    public static final ResourceLocation ANGER = new ResourceLocation(MothmanMod.ID, "anger");
 
     @Override
     @SuppressWarnings("unchecked")
@@ -68,13 +67,5 @@ public class MothmanFabric implements ModInitializer, Platform {
         FriendlyByteBuf buf = PacketByteBufs.create();
         buf.writeByte(variant);
         ServerPlayNetworking.send(player, SCARE, buf);
-    }
-
-    @Override
-    public void sendAnger(ServerPlayer player, int anger, boolean raged) {
-        FriendlyByteBuf buf = PacketByteBufs.create();
-        buf.writeByte(anger);
-        buf.writeBoolean(raged);
-        ServerPlayNetworking.send(player, ANGER, buf);
     }
 }

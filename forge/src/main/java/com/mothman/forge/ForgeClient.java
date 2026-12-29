@@ -17,10 +17,6 @@ public class ForgeClient {
         ClientMothman.scare(variant);
     }
 
-    static void anger(int anger, boolean raged) {
-        ClientMothman.anger(anger, raged);
-    }
-
     @Mod.EventBusSubscriber(modid = MothmanMod.ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
     public static class ModBus {
         @SubscribeEvent
