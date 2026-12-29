@@ -50,5 +50,8 @@
  "subtitles.mothman.rustle": "Rustle",
  "subtitles.mothman.tap": "Tap",
  "subtitles.mothman.hiss": "Hiss",
- "subtitles.mothman.hum": "Hum"
+ "subtitles.mothman.hum": "Hum",
+ "message.mothman.raged": "§4He is enraged...",
+ "hud.mothman.anger": "Anger",
+ "hud.mothman.raged": "RAGE"
 }

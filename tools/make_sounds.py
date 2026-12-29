@@ -3,7 +3,7 @@ import json, os, subprocess
 import numpy as np
 
 SR = 44100
-OUT = "src/main/resources/assets/mothman/sounds"
+OUT = "common/src/main/resources/assets/mothman/sounds"
 rng = np.random.default_rng(1966)
 
 
@@ -266,6 +266,6 @@ for name, variants in S.items():
         save(f"{name}{i}", x, .7 if name in ("drone", "whisper", "breath", "ambient", "rustle", "hum", "moan") else .92)
         names.append({"name": f"mothman:{name}{i}", "stream": name == "drone"})
     index[name] = {"subtitle": f"subtitles.mothman.{name}", "sounds": names}
-with open("src/main/resources/assets/mothman/sounds.json", "w") as f:
+with open("common/src/main/resources/assets/mothman/sounds.json", "w") as f:
     json.dump(index, f, indent=1)
 print(len(S), "sound events")

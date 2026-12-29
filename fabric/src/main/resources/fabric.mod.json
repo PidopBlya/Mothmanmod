@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "mothman",
+  "version": "3.0.0",
+  "name": "Mothman Horror",
+  "description": "Mothman horror mod",
+  "license": "All Rights Reserved",
+  "icon": "logo.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.mothman.fabric.MothmanFabric"],
+    "client": ["com.mothman.fabric.MothmanFabricClient"],
+    "voicechat": ["com.mothman.VoiceHandler"]
+  },
+  "mixins": ["mothman.mixins.json"],
+  "depends": { "fabricloader": ">=0.15.0", "fabric-api": "*", "minecraft": "1.20.1", "geckolib": ">=4.4.9" },
+  "suggests": { "voicechat": "*" }
+}

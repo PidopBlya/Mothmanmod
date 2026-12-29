@@ -3,7 +3,7 @@ Angles are (x, y, z) in degrees: model faces -Y, Z is up.
  x+ leans forward (limbs hanging down swing back), y: s*-angle spreads a limb outward, z: s*angle folds a wing back."""
 import json, math, os
 
-PATH = os.path.join(os.path.dirname(__file__), "..", "src/main/resources/assets/mothman/animations/entity/mothman.animation.json")
+PATH = os.path.join(os.path.dirname(__file__), "..", "common/src/main/resources/assets/mothman/animations/entity/mothman.animation.json")
 
 
 def mat(x, y, z):

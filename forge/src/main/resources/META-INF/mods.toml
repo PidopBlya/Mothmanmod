@@ -3,7 +3,7 @@ loaderVersion="[47,)"
 license="All Rights Reserved"
 [[mods]]
 modId="mothman"
-version="2.1.0"
+version="3.0.0"
 displayName="Mothman Horror"
 logoFile="logo.png"
 logoBlur=false
@@ -25,4 +25,10 @@ modId="geckolib"
 mandatory=true
 versionRange="[4.4.9,)"
 ordering="AFTER"
+side="BOTH"
+[[dependencies.mothman]]
+modId="voicechat"
+mandatory=false
+versionRange="[1.20.1-2.5.0,)"
+ordering="NONE"
 side="BOTH"

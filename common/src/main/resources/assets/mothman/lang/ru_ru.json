@@ -50,5 +50,8 @@
  "subtitles.mothman.rustle": "Шорох",
  "subtitles.mothman.tap": "Стук по стеклу",
  "subtitles.mothman.hiss": "Шипение",
- "subtitles.mothman.hum": "Гул"
+ "subtitles.mothman.hum": "Гул",
+ "message.mothman.raged": "§4Он в ярости...",
+ "hud.mothman.anger": "Злость",
+ "hud.mothman.raged": "ЯРОСТЬ"
 }

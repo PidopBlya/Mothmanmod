@@ -1,7 +1,7 @@
 """Builds the structure templates (.nbt) and their worldgen json. Run from the project root."""
 import gzip, json, math, os, random, struct
 
-DATA = "src/main/resources/data/mothman"
+DATA = "common/src/main/resources/data/mothman"
 rng = random.Random(1966)
 
 
